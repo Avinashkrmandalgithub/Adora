@@ -1,4 +1,4 @@
-import { createAd } from "../services/ad.service.js";
+import { createAd, getAdById, getAllAds } from "../services/ad.service.js";
 
 export const createAdController = async (req, res) => {
   try {
@@ -32,6 +32,46 @@ export const createAdController = async (req, res) => {
     console.error("Create ad error:", error);
 
     return res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const getAllAdsController = async (req, res) => {
+  try {
+    const ads = await getAllAds();
+
+    return res.status(200).json({
+      success: true,
+      message: "Ads fetched successfully",
+      data: ads,
+    });
+  } catch (error) {
+    console.error("Get all ads error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const getAdByIdController = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const ad = await getAdById(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Ad fetched successfully",
+      data: ad,
+    });
+  } catch (error) {
+    console.error("Get ad error:", error);
+
+    return res.status(404).json({
       success: false,
       message: error.message,
     });

@@ -31,3 +31,34 @@ export const createAd = async (userId, adData, files = []) => {
     throw new Error(`Failed to create ad: ${error.message}`);
   }
 };
+
+export const getAllAds = async () => {
+  try {
+    const ads = await Ad.find({
+      status: "active",
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return ads;
+  } catch (error) {
+    throw new Error(`Failed to fetch ads: ${error.message}`);
+  }
+};
+
+export const getAdById = async (adId) => {
+  try {
+    const ad = await Ad.findOne({
+      _id: adId,
+      status: "active",
+    }).lean();
+
+    if (!ad) {
+      throw new Error("Ad not found");
+    }
+
+    return ad;
+  } catch (error) {
+    throw new Error(`Failed to fetch ad: ${error.message}`);
+  }
+};
