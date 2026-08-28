@@ -1,8 +1,10 @@
 import {
   createAd,
+  deleteAd,
   getAdById,
   getAllAds,
   getMyAds,
+  updateAd,
 } from "../services/ad.service.js";
 
 export const createAdController = async (req, res) => {
@@ -96,6 +98,59 @@ export const getMyAdsController = async (req, res) => {
     console.error("Get my ads error:", error);
 
     return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const updateAdController = async (req, res) => {
+  try {
+    const { title, description, category, location, contact, removeImages } =
+      req.body;
+
+    const ad = await updateAd(
+      req.user.userId,
+      req.params.id,
+      {
+        title,
+        description,
+        category,
+        location: location ? JSON.parse(location) : undefined,
+        contact: contact ? JSON.parse(contact) : undefined,
+        removeImages,
+      },
+      req.files,
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Ad updated successfully",
+      data: ad,
+    });
+  } catch (error) {
+    console.error("Update ad error:", error);
+
+    return res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const deleteAdController = async (req, res) => {
+  try {
+    const result = await deleteAd(req.user.userId, req.params.id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Ad deleted successfully",
+      data: result,
+    });
+  } catch (error) {
+    console.error("Delete ad error:", error);
+
+    return res.status(400).json({
       success: false,
       message: error.message,
     });

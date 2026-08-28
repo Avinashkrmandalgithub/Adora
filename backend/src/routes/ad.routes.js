@@ -1,9 +1,11 @@
 import express from "express";
 import {
   createAdController,
+  deleteAdController,
   getAdByIdController,
   getAllAdsController,
   getMyAdsController,
+  updateAdController,
 } from "../controllers/ad.controller.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
 
@@ -15,5 +17,13 @@ router.post("/", authMiddleware, upload.array("images", 5), createAdController);
 router.get("/", getAllAdsController);
 router.get("/my-ads", authMiddleware, getMyAdsController);
 router.get("/:id", getAdByIdController);
+router.put(
+  "/:id",
+  authMiddleware,
+  upload.array("images", 5),
+  updateAdController,
+);
+
+router.delete("/:id", authMiddleware, deleteAdController);
 
 export default router;

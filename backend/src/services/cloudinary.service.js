@@ -28,3 +28,14 @@ export const uploadImage = (fileBuffer) => {
     uploadStream.end(fileBuffer);
   });
 };
+
+export const deleteImage = async (publicId) => {
+  try {
+    const result = await cloudinary.uploader.destroy(publicId);
+
+    return result;
+  } catch (error) {
+    console.error("❌ Cloudinary delete error:", error);
+    throw error;
+  }
+};
