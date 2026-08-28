@@ -47,12 +47,13 @@ export const createAdController = async (req, res) => {
 
 export const getAllAdsController = async (req, res) => {
   try {
-    const ads = await getAllAds();
+    const result = await getAllAds(req.query);
 
     return res.status(200).json({
       success: true,
       message: "Ads fetched successfully",
-      data: ads,
+      data: result.ads,
+      pagination: result.pagination,
     });
   } catch (error) {
     console.error("Get all ads error:", error);

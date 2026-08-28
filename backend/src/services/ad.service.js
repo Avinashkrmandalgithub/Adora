@@ -154,15 +154,121 @@ export const deleteAd = async (userId, adId) => {
   }
 };
 
-export const getAllAds = async () => {
+export const getAllAds = async (query) => {
   try {
-    const ads = await Ad.find({
-      status: "active",
-    })
-      .sort({ createdAt: -1 })
-      .lean();
+    const {
+      search,
+      category,
+      country,
+      state,
+      city,
+      page = 1,
+      limit = 20,
+      sort = "newest",
+    } = query;
 
-    return ads;
+    const filter = {
+      status: "active",
+    };
+
+    // Search
+    if (search) {
+      filter.$or = [
+        {
+          title: {
+            $regex: search,
+            $options: "i",
+          },
+        },
+        {
+          description: {
+            $regex: search,
+            $options: "i",
+          },
+        },
+      ];
+    }
+
+    // Category
+    if (category) {
+      filter.category = {
+        $regex: `^${category}$`,
+        $options: "i",
+      };
+    }
+
+    // Location filters
+    if (country) {
+      filter["location.country"] = {
+        $regex: `^${country}$`,
+        $options: "i",
+      };
+    }
+
+    if (state) {
+      filter["location.state"] = {
+        $regex: `^${state}$`,
+        $options: "i",
+      };
+    }
+
+    if (city) {
+      filter["location.city"] = {
+        $regex: `^${city}$`,
+        $options: "i",
+      };
+    }
+
+    // Pagination
+    const currentPage = Math.max(Number(page) || 1, 1);
+
+    const perPage = Math.min(Math.max(Number(limit) || 20, 1), 100);
+
+    const skip = (currentPage - 1) * perPage;
+
+    // Sorting
+    let sortOption = {};
+
+    switch (sort) {
+      case "oldest":
+        sortOption = {
+          createdAt: 1,
+        };
+        break;
+
+      case "updated":
+        sortOption = {
+          updatedAt: -1,
+        };
+        break;
+
+      case "newest":
+      default:
+        sortOption = {
+          createdAt: -1,
+        };
+        break;
+    }
+
+    const [ads, totalAds] = await Promise.all([
+      Ad.find(filter).sort(sortOption).skip(skip).limit(perPage).lean(),
+
+      Ad.countDocuments(filter),
+    ]);
+
+    const totalPages = Math.ceil(totalAds / perPage);
+
+    return {
+      ads,
+      pagination: {
+        currentPage,
+        perPage,
+        totalAds,
+        totalPages,
+        hasNextPage: currentPage < totalPages,
+        hasPreviousPage: currentPage > 1,
+      },
+    };
   } catch (error) {
     throw new Error(`Failed to fetch ads: ${error.message}`);
   }
