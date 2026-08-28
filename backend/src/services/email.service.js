@@ -365,3 +365,224 @@ export const sendVerificationEmail = async (email, token) => {
     throw new Error("Unable to send verification email");
   }
 };
+
+export const sendPasswordResetEmail = async (email, token) => {
+  try {
+    const resetUrl = `${process.env.CLIENT_URL}/api/auth/reset-password?token=${encodeURIComponent(token)}`;
+
+    const logoUrl = process.env.EMAIL_LOGO_URL;
+
+    const { data, error } = await resend.emails.send({
+      from: process.env.EMAIL_FROM,
+      to: [email],
+      subject: "Reset your Adora password",
+
+      html: `
+<!DOCTYPE html>
+<html>
+<body style="
+  margin:0;
+  padding:0;
+  background:#f4f4f7;
+  font-family:Arial, Helvetica, sans-serif;
+">
+
+<table width="100%" cellpadding="0" cellspacing="0">
+<tr>
+<td align="center" style="padding:40px 15px;">
+
+<table
+  width="100%"
+  cellpadding="0"
+  cellspacing="0"
+  style="
+    max-width:600px;
+    background:#ffffff;
+    border-radius:18px;
+    overflow:hidden;
+  "
+>
+
+<tr>
+<td align="center" style="padding:38px 30px 25px;">
+
+<img
+  src="${logoUrl}"
+  alt="Adora"
+  width="150"
+  style="display:block;"
+/>
+
+</td>
+</tr>
+
+<tr>
+<td>
+<div style="
+  height:4px;
+  background:linear-gradient(
+    90deg,
+    #ff5ca8,
+    #9b5cff,
+    #5c8cff
+  );
+"></div>
+</td>
+</tr>
+
+<tr>
+<td style="padding:40px;">
+
+<h1 style="
+  margin:0 0 20px;
+  text-align:center;
+  color:#111111;
+">
+  Reset your password
+</h1>
+
+<p style="
+  font-size:16px;
+  line-height:1.7;
+  color:#555555;
+">
+  Hi <strong>${email}</strong>,
+</p>
+
+<p style="
+  font-size:16px;
+  line-height:1.7;
+  color:#555555;
+">
+  We received a request to reset your Adora account password.
+</p>
+
+<p style="
+  font-size:16px;
+  line-height:1.7;
+  color:#555555;
+">
+  Click the button below to create a new password.
+</p>
+
+<table width="100%" cellpadding="0" cellspacing="0">
+<tr>
+<td align="center" style="padding:20px 0;">
+
+<a
+  href="${resetUrl}"
+  target="_blank"
+  style="
+    display:inline-block;
+    padding:15px 32px;
+    border-radius:10px;
+    background:linear-gradient(
+      135deg,
+      #ff4f9a,
+      #9b5cff,
+      #5c8cff
+    );
+    color:#ffffff;
+    font-size:16px;
+    font-weight:bold;
+    text-decoration:none;
+  "
+>
+  RESET MY PASSWORD
+</a>
+
+</td>
+</tr>
+</table>
+
+<p style="
+  text-align:center;
+  color:#888888;
+  font-size:13px;
+">
+  This link expires in <strong>15 minutes</strong>.
+</p>
+
+<table
+  width="100%"
+  cellpadding="0"
+  cellspacing="0"
+  style="
+    margin-top:25px;
+    background:#f7f7fb;
+    border-radius:12px;
+  "
+>
+<tr>
+<td style="padding:20px;">
+
+<p style="
+  margin:0 0 8px;
+  font-weight:bold;
+  color:#222222;
+">
+  🔒 Didn't request this?
+</p>
+
+<p style="
+  margin:0;
+  font-size:13px;
+  line-height:1.6;
+  color:#666666;
+">
+  If you didn't request a password reset,
+  you can safely ignore this email.
+</p>
+
+</td>
+</tr>
+</table>
+
+</td>
+</tr>
+
+<tr>
+<td
+  align="center"
+  style="
+    padding:28px;
+    background:#fafafa;
+  "
+>
+
+<p style="
+  margin:0;
+  font-size:12px;
+  color:#999999;
+">
+  © ${new Date().getFullYear()} Adora.
+  All rights reserved.
+</p>
+
+</td>
+</tr>
+
+</table>
+
+</td>
+</tr>
+</table>
+
+</body>
+</html>
+      `,
+    });
+
+    if (error) {
+      console.error("❌ Resend error:", error);
+      throw new Error("Unable to send password reset email");
+    }
+
+    console.log("📧 Password reset email sent:", data.id);
+
+    return data;
+  } catch (error) {
+    console.error("Password reset email error:", error);
+    throw new Error("Unable to send password reset email");
+  }
+};

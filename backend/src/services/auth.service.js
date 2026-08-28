@@ -1,7 +1,10 @@
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import User from "../models/User.model.js";
-import { sendVerificationEmail } from "./email.service.js";
+import {
+  sendPasswordResetEmail,
+  sendVerificationEmail,
+} from "./email.service.js";
 import { generateAccessToken } from "../utils/jwt.js";
 
 export const registerUser = async (email, password) => {
@@ -95,5 +98,67 @@ export const loginUser = async (email, password) => {
     };
   } catch (error) {
     throw new Error(`Login failed: ${error.message}`);
+  }
+};
+
+export const forgotPassword = async (email) => {
+  try {
+    const user = await User.findOne({ email });
+
+    // not to  reveal whether email exists
+    if (!user) {
+      return;
+    }
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    const resetExpires = new Date(Date.now() + 15 * 60 * 1000);
+
+    user.passwordResetToken = resetToken;
+    user.passwordResetExpires = resetExpires;
+
+    await user.save();
+
+    await sendPasswordResetEmail(user.email, resetToken);
+  } catch (error) {
+    throw new Error(`Password reset request failed: ${error.message}`);
+  }
+};
+
+export const resetPassword = async (token, newPassword) => {
+  try {
+    if (!token) {
+      throw new Error("Reset token is required");
+    }
+
+    if (!newPassword) {
+      throw new Error("New password is required");
+    }
+
+    const user = await User.findOne({
+      passwordResetToken: token,
+      passwordResetExpires: {
+        $gt: new Date(),
+      },
+    });
+
+    if (!user) {
+      throw new Error("Invalid or expired reset link");
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    user.password = hashedPassword;
+
+    user.passwordResetToken = null;
+    user.passwordResetExpires = null;
+
+    await user.save();
+
+    return {
+      userId: user._id,
+      email: user.email,
+    };
+  } catch (error) {
+    throw new Error(`Password reset failed: ${error.message}`);
   }
 };
