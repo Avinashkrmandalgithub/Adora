@@ -18,7 +18,11 @@ export const register = async (req, res) => {
       });
     }
 
-    const isHuman = await verifyTurnstileToken(turnstileToken, req.ip);
+    // const isHuman = await verifyTurnstileToken(turnstileToken, req.ip);
+    const isHuman =
+      process.env.NODE_ENV === "development"
+        ? true
+        : await verifyTurnstileToken(turnstileToken, req.ip);
 
     if (!isHuman) {
       return res.status(403).json({
@@ -78,7 +82,11 @@ export const login = async (req, res) => {
       });
     }
 
-    const isHuman = await verifyTurnstileToken(turnstileToken, req.ip);
+    // const isHuman = await verifyTurnstileToken(turnstileToken, req.ip);
+    const isHuman =
+      process.env.NODE_ENV === "development"
+        ? true
+        : await verifyTurnstileToken(turnstileToken, req.ip);
 
     if (!isHuman) {
       return res.status(403).json({
@@ -117,7 +125,11 @@ export const forgotPasswordController = async (req, res) => {
       });
     }
 
-    const isHuman = await verifyTurnstileToken(turnstileToken, req.ip);
+    // const isHuman = await verifyTurnstileToken(turnstileToken, req.ip);
+    const isHuman =
+      process.env.NODE_ENV === "development"
+        ? true
+        : await verifyTurnstileToken(turnstileToken, req.ip);
 
     if (!isHuman) {
       return res.status(403).json({
