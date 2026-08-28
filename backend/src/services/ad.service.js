@@ -32,6 +32,20 @@ export const createAd = async (userId, adData, files = []) => {
   }
 };
 
+export const getMyAds = async (userId) => {
+  try {
+    const ads = await Ad.find({
+      user: userId,
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return ads;
+  } catch (error) {
+    throw new Error(`Failed to fetch your ads: ${error.message}`);
+  }
+};
+
 export const getAllAds = async () => {
   try {
     const ads = await Ad.find({
