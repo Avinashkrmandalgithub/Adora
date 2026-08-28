@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import User from "../models/User.model.js";
 import { sendVerificationEmail } from "./email.service.js";
+import { generateAccessToken } from "../utils/jwt.js";
 
 export const registerUser = async (email, password) => {
   try {
@@ -64,5 +65,35 @@ export const verifyUserEmail = async (token) => {
     };
   } catch (error) {
     throw new Error(`Email verification failed: ${error.message}`);
+  }
+};
+
+export const loginUser = async (email, password) => {
+  try {
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      throw new Error("Invalid email or password");
+    }
+
+    const isPasswordCorrect = await bcrypt.compare(password, user.password);
+
+    if (!isPasswordCorrect) {
+      throw new Error("Invalid email or password");
+    }
+
+    if (!user.isEmailVerified) {
+      throw new Error("Please verify your email before logging in");
+    }
+
+    const accessToken = generateAccessToken(user._id);
+
+    return {
+      userId: user._id,
+      email: user.email,
+      accessToken,
+    };
+  } catch (error) {
+    throw new Error(`Login failed: ${error.message}`);
   }
 };
