@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import User from "../models/User.model.js";
+import { sendVerificationEmail } from "./email.service.js";
 
 export const registerUser = async (email, password) => {
   try {
@@ -23,12 +24,45 @@ export const registerUser = async (email, password) => {
       emailVerificationExpires: verificationExpires,
     });
 
+    await sendVerificationEmail(user.email, verificationToken);
+
     return {
       userId: user._id,
       email: user.email,
-      verificationToken,
     };
   } catch (error) {
     throw new Error(`Registration failed: ${error.message}`);
+  }
+};
+
+export const verifyUserEmail = async (token) => {
+  try {
+    if (!token) {
+      throw new Error("Verification token is required");
+    }
+
+    const user = await User.findOne({
+      emailVerificationToken: token,
+      emailVerificationExpires: {
+        $gt: new Date(),
+      },
+    });
+
+    if (!user) {
+      throw new Error("Invalid or expired verification link");
+    }
+
+    user.isEmailVerified = true;
+    user.emailVerificationToken = null;
+    user.emailVerificationExpires = null;
+
+    await user.save();
+
+    return {
+      userId: user._id,
+      email: user.email,
+    };
+  } catch (error) {
+    throw new Error(`Email verification failed: ${error.message}`);
   }
 };
