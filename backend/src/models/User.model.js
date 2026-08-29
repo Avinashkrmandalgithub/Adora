@@ -16,6 +16,12 @@ const userSchema = new mongoose.Schema(
       minlength: [8, "Password must be at least 8 characters"],
     },
 
+    credits: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     isEmailVerified: {
       type: Boolean,
       default: false,
