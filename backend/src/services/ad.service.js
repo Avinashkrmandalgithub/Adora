@@ -167,99 +167,193 @@ export const getAllAds = async (query) => {
       sort = "newest",
     } = query;
 
-    const filter = {
-      status: "active",
-    };
-
-    // Search
-    if (search) {
-      filter.$or = [
-        {
-          title: {
-            $regex: search,
-            $options: "i",
-          },
-        },
-        {
-          description: {
-            $regex: search,
-            $options: "i",
-          },
-        },
-      ];
-    }
-
-    // Category
-    if (category) {
-      filter.category = {
-        $regex: `^${category}$`,
-        $options: "i",
-      };
-    }
-
-    // Location filters
-    if (country) {
-      filter["location.country"] = {
-        $regex: `^${country}$`,
-        $options: "i",
-      };
-    }
-
-    if (state) {
-      filter["location.state"] = {
-        $regex: `^${state}$`,
-        $options: "i",
-      };
-    }
-
-    if (city) {
-      filter["location.city"] = {
-        $regex: `^${city}$`,
-        $options: "i",
-      };
-    }
-
-    // Pagination
     const currentPage = Math.max(Number(page) || 1, 1);
 
     const perPage = Math.min(Math.max(Number(limit) || 20, 1), 100);
 
     const skip = (currentPage - 1) * perPage;
 
-    // Sorting
-    let sortOption = {};
+    const matchStage = {
+      status: "active",
+    };
 
-    switch (sort) {
-      case "oldest":
-        sortOption = {
-          createdAt: 1,
-        };
-        break;
+    // Search
+    if (search?.trim()) {
+      const searchRegex = {
+        $regex: search.trim(),
+        $options: "i",
+      };
 
-      case "updated":
-        sortOption = {
-          updatedAt: -1,
-        };
-        break;
-
-      case "newest":
-      default:
-        sortOption = {
-          createdAt: -1,
-        };
-        break;
+      matchStage.$or = [{ title: searchRegex }, { description: searchRegex }];
     }
 
-    const [ads, totalAds] = await Promise.all([
-      Ad.find(filter).sort(sortOption).skip(skip).limit(perPage).lean(),
+    // Category
+    if (category?.trim()) {
+      matchStage.category = {
+        $regex: `^${category.trim()}$`,
+        $options: "i",
+      };
+    }
 
-      Ad.countDocuments(filter),
-    ]);
+    // Location
+    if (country?.trim()) {
+      matchStage["location.country"] = {
+        $regex: `^${country.trim()}$`,
+        $options: "i",
+      };
+    }
+
+    if (state?.trim()) {
+      matchStage["location.state"] = {
+        $regex: `^${state.trim()}$`,
+        $options: "i",
+      };
+    }
+
+    if (city?.trim()) {
+      matchStage["location.city"] = {
+        $regex: `^${city.trim()}$`,
+        $options: "i",
+      };
+    }
+
+    // Sorting
+    let secondarySort = {
+      createdAt: -1,
+    };
+
+    if (sort === "oldest") {
+      secondarySort = {
+        createdAt: 1,
+      };
+    }
+
+    if (sort === "updated") {
+      secondarySort = {
+        updatedAt: -1,
+      };
+    }
+
+    const now = new Date();
+
+    const pipeline = [
+      {
+        $match: matchStage,
+      },
+
+      // Calculate current promotion rank
+      {
+        $addFields: {
+          promotionRank: {
+            $switch: {
+              branches: [
+                {
+                  // SUPER TOP
+                  case: {
+                    $and: [
+                      {
+                        $eq: ["$promotion.isSuperTop", true],
+                      },
+                      {
+                        $ne: ["$promotion.superTopExpiresAt", null],
+                      },
+                      {
+                        $gt: ["$promotion.superTopExpiresAt", now],
+                      },
+                    ],
+                  },
+                  then: 3,
+                },
+
+                {
+                  // TOP
+                  case: {
+                    $and: [
+                      {
+                        $eq: ["$promotion.isTop", true],
+                      },
+                      {
+                        $ne: ["$promotion.topExpiresAt", null],
+                      },
+                      {
+                        $gt: ["$promotion.topExpiresAt", now],
+                      },
+                    ],
+                  },
+                  then: 2,
+                },
+
+                {
+                  // BOOST
+                  case: {
+                    $and: [
+                      {
+                        $eq: ["$promotion.isBoosted", true],
+                      },
+                      {
+                        $ne: ["$promotion.boostExpiresAt", null],
+                      },
+                      {
+                        $gt: ["$promotion.boostExpiresAt", now],
+                      },
+                    ],
+                  },
+                  then: 1,
+                },
+              ],
+
+              default: 0,
+            },
+          },
+        },
+      },
+
+      // Highest promotion first
+      {
+        $sort: {
+          promotionRank: -1,
+          ...secondarySort,
+          _id: -1,
+        },
+      },
+
+      // Pagination
+      {
+        $facet: {
+          data: [
+            {
+              $skip: skip,
+            },
+            {
+              $limit: perPage,
+            },
+            {
+              $project: {
+                promotionRank: 0,
+              },
+            },
+          ],
+
+          total: [
+            {
+              $count: "count",
+            },
+          ],
+        },
+      },
+    ];
+
+    const result = await Ad.aggregate(pipeline);
+
+    const ads = result[0]?.data || [];
+
+    const totalAds = result[0]?.total[0]?.count || 0;
 
     const totalPages = Math.ceil(totalAds / perPage);
 
     return {
       ads,
+
       pagination: {
         currentPage,
         perPage,

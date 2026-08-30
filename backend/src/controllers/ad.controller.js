@@ -24,7 +24,7 @@ export const createAdController = async (req, res) => {
         title,
         description,
         category,
-        location,
+        location: location ? JSON.parse(location) : undefined,
         contact: contact ? JSON.parse(contact) : undefined,
       },
       req.files,
