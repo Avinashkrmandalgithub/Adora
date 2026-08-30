@@ -1,5 +1,7 @@
+import mongoose from "mongoose";
 import Ad from "../models/Ad.model.js";
 import User from "../models/User.model.js";
+import CreditTransaction from "../models/CreditTransaction.model.js";
 
 import {
   PROMOTION_COSTS,
@@ -30,6 +32,8 @@ const PROMOTION_MAP = {
 };
 
 export const promoteAd = async (userId, adId, type) => {
+  const session = await mongoose.startSession();
+
   try {
     const promotion = PROMOTION_MAP[type];
 
@@ -37,13 +41,15 @@ export const promoteAd = async (userId, adId, type) => {
       throw new Error("Invalid promotion type. Use BOOST, TOP or SUPER_TOP");
     }
 
-    const ad = await Ad.findById(adId);
+    session.startTransaction();
+
+    const ad = await Ad.findById(adId).session(session);
 
     if (!ad) {
       throw new Error("Ad not found");
     }
 
-    // Ownership
+    // Ownership check
     if (ad.user.toString() !== userId.toString()) {
       throw new Error("You are not allowed to promote this ad");
     }
@@ -54,17 +60,16 @@ export const promoteAd = async (userId, adId, type) => {
 
     const now = new Date();
 
-    // Check currently active promotion
     const currentRank = getCurrentPromotionRank(ad, now);
 
-    // Same or lower promotion cannot be purchased
+    // Same or higher promotion already active
     if (currentRank >= promotion.rank) {
       throw new Error(
         "This ad already has an equal or higher active promotion",
       );
     }
 
-    // Atomic credit deduction
+    // Atomic credit deduction inside transaction
     const user = await User.findOneAndUpdate(
       {
         _id: userId,
@@ -78,7 +83,9 @@ export const promoteAd = async (userId, adId, type) => {
         },
       },
       {
-        new: true,
+        // new: true,
+        returnDocument: "after",
+        session,
       },
     );
 
@@ -92,13 +99,34 @@ export const promoteAd = async (userId, adId, type) => {
       now.getTime() + durationDays * 24 * 60 * 60 * 1000,
     );
 
+    // Activate promotion
     ad.promotion[promotion.activeField] = true;
 
     ad.promotion[promotion.expiryField] = expiresAt;
 
     ad.promotion.creditsUsed += promotion.cost;
 
-    await ad.save();
+    await ad.save({ session });
+
+    // Create credit ledger
+    await CreditTransaction.create(
+      [
+        {
+          user: userId,
+          type: "DEBIT",
+          amount: promotion.cost,
+          balanceAfter: user.credits,
+          reason: "PROMOTION",
+          referenceId: ad._id,
+          referenceType: "Ad",
+        },
+      ],
+      {
+        session,
+      },
+    );
+
+    await session.commitTransaction();
 
     return {
       ad,
@@ -111,7 +139,11 @@ export const promoteAd = async (userId, adId, type) => {
       },
     };
   } catch (error) {
+    await session.abortTransaction();
+
     throw new Error(`Failed to promote ad: ${error.message}`);
+  } finally {
+    await session.endSession();
   }
 };
 
