@@ -39,10 +39,10 @@ const creditTransactionSchema = new mongoose.Schema(
     },
 
     referenceType: {
-      type: String,
-      enum: ["Ad", "Payment", null],
-      default: null,
-    },
+  type: String,
+  enum: ["Ad", "Payment", "CreditOrder", null],
+  default: null,
+},
   },
   {
     timestamps: true,
