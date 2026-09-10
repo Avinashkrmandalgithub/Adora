@@ -61,13 +61,13 @@ const Navbar = () => {
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[#09090b]/85 backdrop-blur-2xl">
       {/* Top accent line */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/70 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-violet-500/70 to-transparent" />
 
       {/* =========================================================
           MAIN NAVBAR
       ========================================================= */}
 
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:h-[72px] sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:h-18px-6 lg:px-8">
         {/* Logo */}
         <Link
           to="/"
@@ -77,7 +77,7 @@ const Navbar = () => {
           <div className="relative">
             <div className="absolute -inset-2 rounded-2xl bg-violet-600/20 blur-xl transition duration-500 group-hover:bg-violet-500/35" />
 
-            <div className="relative overflow-hidden rounded-xl border border-white/10 bg-white/[0.06] shadow-lg">
+            <div className="relative overflow-hidden rounded-xl border border-white/10 bg-white/6 shadow-lg">
               <img
                 src="https://res.cloudinary.com/dwpbdfr62/image/upload/v1787896666/Adora.png"
                 alt="Adora"
@@ -114,7 +114,7 @@ const Navbar = () => {
           <Link
             to="/ads"
             onClick={closeDesktopDropdowns}
-            className="group flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-400 transition hover:bg-white/[0.06] hover:text-white"
+            className="group flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-400 transition hover:bg-white/6 hover:text-white"
           >
             <Search
               size={16}
@@ -134,7 +134,7 @@ const Navbar = () => {
               className={`flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
                 categoriesOpen
                   ? "bg-violet-500/10 text-violet-300"
-                  : "text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+                  : "text-zinc-400 hover:bg-white/6 hover:text-white"
               }`}
             >
               Categories
@@ -147,7 +147,7 @@ const Navbar = () => {
             </button>
 
             {categoriesOpen && (
-              <div className="absolute left-1/2 top-[calc(100%+12px)] w-[620px] -translate-x-1/2 overflow-hidden rounded-2xl border border-white/10 bg-[#111116]/95 p-4 shadow-2xl shadow-black/40 backdrop-blur-2xl">
+              <div className="absolute left-1/2 top-[calc(100%+12px)] w-155anslate-x-1/2 overflow-hidden rounded-2xl border border-white/10 bg-[#111116]/95 p-4 shadow-2xl shadow-black/40 backdrop-blur-2xl">
                 <div className="mb-3 flex items-center justify-between px-2">
                   <div>
                     <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-violet-400">
@@ -177,9 +177,9 @@ const Navbar = () => {
                         key={category.name}
                         to={`/category/${slugify(category.name)}`}
                         onClick={closeDesktopDropdowns}
-                        className="group flex items-center gap-3 rounded-xl border border-transparent px-3 py-3 transition hover:border-violet-400/15 hover:bg-violet-500/[0.08]"
+                        className="group flex items-center gap-3 rounded-xl border border-transparent px-3 py-3 transition hover:border-violet-400/15 hover:bg-violet-500/8"
                       >
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-zinc-400 transition group-hover:bg-violet-500/10 group-hover:text-violet-300">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-zinc-400 transition group-hover:bg-violet-500/10 group-hover:text-violet-300">
                           <Icon size={17} />
                         </span>
 
@@ -218,7 +218,7 @@ const Navbar = () => {
               className={`flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
                 citiesOpen
                   ? "bg-violet-500/10 text-violet-300"
-                  : "text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+                  : "text-zinc-400 hover:bg-white/6 hover:text-white"
               }`}
             >
               <MapPin size={15} />
@@ -232,7 +232,7 @@ const Navbar = () => {
             </button>
 
             {citiesOpen && (
-              <div className="absolute left-1/2 top-[calc(100%+12px)] w-[390px] -translate-x-1/2 overflow-hidden rounded-2xl border border-white/10 bg-[#111116]/95 p-4 shadow-2xl shadow-black/40 backdrop-blur-2xl">
+              <div className="absolute left-1/2 top-[calc(100%+12px)] w-97.5ranslate-x-1/2 overflow-hidden rounded-2xl border border-white/10 bg-[#111116]/95 p-4 shadow-2xl shadow-black/40 backdrop-blur-2xl">
                 <div className="mb-3 px-2">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-violet-400">
                     Locations
@@ -249,7 +249,7 @@ const Navbar = () => {
                       key={city}
                       to={`/ads?city=${encodeURIComponent(city)}`}
                       onClick={closeDesktopDropdowns}
-                      className="group flex items-center justify-between rounded-xl border border-transparent px-3 py-2.5 text-sm text-zinc-400 transition hover:border-violet-400/15 hover:bg-violet-500/[0.08] hover:text-white"
+                      className="group flex items-center justify-between rounded-xl border border-transparent px-3 py-2.5 text-sm text-zinc-400 transition hover:border-violet-400/15 hover:bg-violet-500/8r:text-white"
                     >
                       {city}
 
@@ -270,7 +270,7 @@ const Navbar = () => {
               <Link
                 to="/my-ads"
                 onClick={closeDesktopDropdowns}
-                className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-400 transition hover:bg-white/[0.06] hover:text-white"
+                className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-400 transition hover:bg-white/6r:text-white"
               >
                 My Ads
               </Link>
@@ -279,7 +279,7 @@ const Navbar = () => {
               <Link
                 to="/credits"
                 onClick={closeDesktopDropdowns}
-                className="group flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-400 transition hover:bg-white/[0.06] hover:text-white"
+                className="group flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-400 transition hover:bg-white/6 hover:text-white"
               >
                 <Coins
                   size={16}
@@ -294,7 +294,7 @@ const Navbar = () => {
                 title={user?.name || "Profile"}
                 aria-label="Profile"
                 onClick={closeDesktopDropdowns}
-                className="group ml-1 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-400 transition hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-violet-300"
+                className="group ml-1 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/4 text-zinc-400 transition hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-violet-300"
               >
                 <User
                   size={18}
@@ -308,7 +308,7 @@ const Navbar = () => {
                 onClick={closeDesktopDropdowns}
                 className="group relative ml-2 flex items-center gap-2 overflow-hidden rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-black shadow-lg shadow-white/5 transition hover:-translate-y-0.5 hover:bg-zinc-100"
               >
-                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-violet-200/50 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                <span className="absolute inset-0 -translate-x-full bg-linear-to-rrom-transparent via-violet-200/50 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
 
                 <Plus
                   size={17}
@@ -335,7 +335,7 @@ const Navbar = () => {
               <Link
                 to="/login"
                 onClick={closeDesktopDropdowns}
-                className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-400 transition hover:bg-white/[0.06] hover:text-white"
+                className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-400 transition hover:bg-white/6 hover:text-white"
               >
                 Login
               </Link>
@@ -346,7 +346,7 @@ const Navbar = () => {
                 onClick={closeDesktopDropdowns}
                 className="group relative ml-1 overflow-hidden rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-black shadow-lg shadow-white/5 transition hover:-translate-y-0.5 hover:bg-zinc-100"
               >
-                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-violet-200/50 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                <span className="absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-violet-200/50 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
 
                 <span className="relative">POST YOUR AD</span>
               </Link>
@@ -358,7 +358,7 @@ const Navbar = () => {
         <button
           type="button"
           onClick={() => setMenuOpen((prev) => !prev)}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-400 transition hover:bg-white/[0.08] hover:text-white md:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/4 text-zinc-400 transition hover:bg-white/8 hover:text-white md:hidden"
           aria-label="Toggle menu"
           aria-expanded={menuOpen}
         >
@@ -377,7 +377,7 @@ const Navbar = () => {
             <Link
               to="/ads"
               onClick={closeMobileMenu}
-              className="flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
+              className="flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/6 hover:text-white"
             >
               <Search size={17} />
               Browse Ads
@@ -388,7 +388,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setMobileCategoriesOpen((prev) => !prev)}
-                className="flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
+                className="flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/6 hover:text-white"
               >
                 <span className="flex items-center gap-3">
                   <Search size={17} />
@@ -404,7 +404,7 @@ const Navbar = () => {
               </button>
 
               {mobileCategoriesOpen && (
-                <div className="mt-1 space-y-1 rounded-2xl border border-white/5 bg-white/[0.02] p-2">
+                <div className="mt-1 space-y-1 rounded-2xl border border-white/5 bg-white/2 p-2">
                   {allCategories.map((category) => {
                     const Icon = category.icon;
 
@@ -435,7 +435,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setMobileCitiesOpen((prev) => !prev)}
-                className="flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
+                className="flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/6 hover:text-white"
               >
                 <span className="flex items-center gap-3">
                   <MapPin size={17} />
@@ -451,7 +451,7 @@ const Navbar = () => {
               </button>
 
               {mobileCitiesOpen && (
-                <div className="mt-1 grid grid-cols-2 gap-1 rounded-2xl border border-white/5 bg-white/[0.02] p-2">
+                <div className="mt-1 grid grid-cols-2 gap-1 rounded-2xl border border-white/5 bg-white/2 p-2">
                   {cities.map((city) => (
                     <Link
                       key={city}
@@ -471,7 +471,7 @@ const Navbar = () => {
                 <Link
                   to="/my-ads"
                   onClick={closeMobileMenu}
-                  className="mt-1 block rounded-xl px-4 py-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
+                  className="mt-1 block rounded-xl px-4 py-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/6 hover:text-white"
                 >
                   My Ads
                 </Link>
@@ -479,7 +479,7 @@ const Navbar = () => {
                 <Link
                   to="/credits"
                   onClick={closeMobileMenu}
-                  className="flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
+                  className="flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/6 hover:text-white"
                 >
                   <Coins size={17} />
                   Credits
@@ -488,7 +488,7 @@ const Navbar = () => {
                 <Link
                   to="/profile"
                   onClick={closeMobileMenu}
-                  className="flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
+                  className="flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/6 hover:text-white"
                 >
                   <User size={17} />
                   Profile
@@ -517,7 +517,7 @@ const Navbar = () => {
                 <Link
                   to="/login"
                   onClick={closeMobileMenu}
-                  className="mt-1 block rounded-xl px-4 py-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
+                  className="mt-1 block rounded-xl px-4 py-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/6 hover:text-white"
                 >
                   Login
                 </Link>

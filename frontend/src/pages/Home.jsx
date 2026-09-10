@@ -148,20 +148,20 @@ const Home = () => {
           HERO
       ========================================================= */}
 
-      <section className="relative isolate flex min-h-[620px] items-center overflow-hidden border-b border-white/10 sm:min-h-[680px] lg:min-h-[72vh]">
+      <section className="relative isolate flex min-h-155 items-center overflow-hidden border-b border-white/10 sm:min-h-170 lg:min-h-[72vh]">
         <div
-          className="absolute inset-0 -z-30 bg-cover bg-[center_right] sm:bg-center"
+          className="absolute inset-0 -z-30 bg-cover bg-position-[center_right] sm:bg-center"
           style={{
             backgroundImage:
               "url('https://images.unsplash.com/photo-1509854120-eeab44807cd0?q=80&w=2000&auto=format&fit=crop')",
           }}
         />
 
-        <div className="absolute inset-0 -z-20 bg-gradient-to-b from-[#09090b]/65 via-[#09090b]/75 to-[#09090b]/95 sm:bg-gradient-to-r sm:from-[#09090b]/95 sm:via-[#09090b]/70 sm:to-[#09090b]/20" />
+        <div className="absolute inset-0 -z-20 bg-linear-to-b from-[#09090b]/65 via-[#09090b]/75 to-[#09090b]/95 sm:bg-linear-to-r sm:from-[#09090b]/95 sm:via-[#09090b]/70 sm:to-[#09090b]/20" />
 
-        <div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-[#09090b] to-transparent sm:h-40" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-linear-to-t from-[#09090b] to-transparent sm:h-40" />
 
-        <div className="absolute left-1/2 top-1/2 -z-10 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-600/15 blur-[110px] sm:h-[400px] sm:w-[400px] sm:blur-[140px]" />
+        <div className="absolute left-1/2 top-1/2 -z-10 h-75 w-75 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-600/15 blur-[110px] sm:h-100 sm:w-100 sm:blur-[140px]" />
 
         <div className="mx-auto w-full max-w-7xl px-5 py-24 sm:px-8 sm:py-28 lg:px-12 lg:py-24">
           <div className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
@@ -171,7 +171,7 @@ const Home = () => {
 
             <h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-tight sm:mt-5 sm:text-6xl lg:text-7xl">
               Discover what's
-              <span className="block bg-gradient-to-r from-violet-400 via-fuchsia-300 to-white bg-clip-text text-transparent">
+              <span className="block bg-linear-to-r from-violet-400 via-fuchsia-300 to-white bg-clip-text text-transparent">
                 around you.
               </span>
             </h1>
@@ -258,7 +258,7 @@ const Home = () => {
                       className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                     />
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#111115] via-black/20 to-black/40" />
+                    <div className="absolute inset-0 bg-linear-to-t from-[#111115] via-black/20 to-black/40" />
 
                     <div className="absolute bottom-5 left-5 flex items-center gap-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-black/40 backdrop-blur-md">
@@ -287,7 +287,7 @@ const Home = () => {
                         <Link
                           key={city}
                           to={`/category/${slugify(cat.name)}/${slugify(city)}`}
-                          className="flex w-full items-center justify-between rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3 text-left text-xs text-zinc-400 transition hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-violet-300"
+                          className="flex w-full items-center justify-between rounded-xl border border-white/5 bg-white/3 px-4 py-3 text-left text-xs text-zinc-400 transition hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-violet-300"
                         >
                           <span>
                             {cat.name}
@@ -344,7 +344,7 @@ const Home = () => {
             return (
               <div
                 key={cat.name}
-                className="rounded-3xl border border-white/10 bg-white/[0.02] p-5 backdrop-blur-md sm:p-8"
+                className="rounded-3xl border border-white/10 bg-white/2 p-5 backdrop-blur-md sm:p-8"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">

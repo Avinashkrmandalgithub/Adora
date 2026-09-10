@@ -433,7 +433,7 @@ const AdDetails = () => {
               {tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/60"
+                  className="rounded-lg border border-white/10 bg-white/3 px-3 py-2 text-xs text-white/60"
                 >
                   {tag}
                 </span>
@@ -466,7 +466,7 @@ const AdDetails = () => {
               {services.map((service) => (
                 <span
                   key={service}
-                  className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-white/65"
+                  className="rounded-xl border border-white/10 bg-white/3 px-4 py-2.5 text-sm text-white/65"
                 >
                   {service}
                 </span>
@@ -493,7 +493,7 @@ const AdDetails = () => {
               {availableFor.map((item) => (
                 <span
                   key={item}
-                  className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-white/65"
+                  className="rounded-xl border border-white/10 bg-white/3 px-4 py-2.5 text-sm text-white/65"
                 >
                   {item}
                 </span>
@@ -520,7 +520,7 @@ const AdDetails = () => {
               {placeOfService.map((item) => (
                 <span
                   key={item}
-                  className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-white/65"
+                  className="rounded-xl border border-white/10 bg-white/3 px-4 py-2.5 text-sm text-white/65"
                 >
                   {item}
                 </span>
@@ -550,7 +550,7 @@ const AdDetails = () => {
             <button
               type="button"
               onClick={handleCityClick}
-              className="mt-6 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4 text-left transition hover:border-violet-400/30 hover:bg-violet-500/5"
+              className="mt-6 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/3 px-5 py-4 text-left transition hover:border-violet-400/30 hover:bg-violet-500/5"
             >
               <MapPin size={18} className="text-violet-400" />
 
@@ -647,7 +647,7 @@ const AdDetails = () => {
             OFFICIAL REPORTING CHANNELS
         =================================================== */}
 
-        <section className="mt-10 rounded-2xl border border-red-400/30 bg-red-500/[0.03] p-6">
+        <section className="mt-10 rounded-2xl border border-red-400/30 bg-red-500/3 p-6">
           <div className="flex items-start gap-4">
             <ShieldAlert size={22} className="mt-0.5 shrink-0 text-red-400" />
 
@@ -679,7 +679,7 @@ const AdDetails = () => {
             SAFETY TIPS
         =================================================== */}
 
-        <section className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
+        <section className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-white/4">
           <div className="border-b border-white/10 bg-violet-500/10 px-6 py-4">
             <div className="flex items-center gap-3">
               <ShieldAlert size={20} className="text-violet-300" />
