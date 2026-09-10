@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -12,7 +12,6 @@ import VerifyEmail from "./pages/VerifyEmail.jsx";
 
 import Ads from "./pages/Ads.jsx";
 import AdDetails from "./pages/AdDetails.jsx";
-
 import CreateAd from "./pages/CreateAd.jsx";
 import MyAds from "./pages/MyAds.jsx";
 import Credits from "./pages/Credits.jsx";
@@ -20,72 +19,63 @@ import Profile from "./pages/Profile.jsx";
 import EditAd from "./pages/EditAd.jsx";
 import PromoteAd from "./pages/PromoteAd.jsx";
 
+import NotFound from "./pages/not_found/NotFound.jsx";
+
 function App() {
+  const location = useLocation();
+
+  const isNotFoundPage =
+    ![
+      "/",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/reset-password",
+      "/verify-email",
+      "/ads",
+      "/create-ad",
+      "/my-ads",
+      "/credits",
+      "/profile",
+    ].includes(location.pathname) &&
+    !location.pathname.startsWith("/ads/") &&
+    !location.pathname.startsWith("/category/") &&
+    !location.pathname.startsWith("/edit-ad/") &&
+    !location.pathname.startsWith("/promote-ad/");
+
   return (
     <>
-      {/* Global Navbar */}
-      <Navbar />
+      {!isNotFoundPage && <Navbar />}
 
       <Routes>
-        {/* =====================================================
-            PUBLIC ROUTES
-        ===================================================== */}
-
+        {/* Public routes */}
         <Route path="/" element={<Home />} />
-
         <Route path="/login" element={<Login />} />
-
         <Route path="/register" element={<Register />} />
-
         <Route path="/forgot-password" element={<ForgotPassword />} />
-
         <Route path="/reset-password" element={<ResetPassword />} />
-
         <Route path="/verify-email" element={<VerifyEmail />} />
 
-        {/* =====================================================
-            LISTING ROUTES
-        ===================================================== */}
-
-        {/* All ads */}
+        {/* Listing routes */}
         <Route path="/ads" element={<Ads />} />
-
-        {/* Individual ad */}
         <Route path="/ads/:id" element={<AdDetails />} />
 
-        {/* =====================================================
-            SEO CATEGORY ROUTES
-        ===================================================== */}
-
-        {/* Example:
-            /category/services
-            /category/electronics
-        */}
+        {/* Category routes */}
         <Route path="/category/:category" element={<Ads />} />
-
-        {/* Example:
-            /category/services/mumbai
-            /category/jobs/delhi
-        */}
         <Route path="/category/:category/:city" element={<Ads />} />
 
-        {/* =====================================================
-            PROTECTED ROUTES
-        ===================================================== */}
-
+        {/* Protected routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/create-ad" element={<CreateAd />} />
-
           <Route path="/my-ads" element={<MyAds />} />
-
           <Route path="/credits" element={<Credits />} />
-
           <Route path="/profile" element={<Profile />} />
-
           <Route path="/edit-ad/:id" element={<EditAd />} />
-
           <Route path="/promote-ad/:id" element={<PromoteAd />} />
         </Route>
+
+        {/* 404 */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </>
   );
