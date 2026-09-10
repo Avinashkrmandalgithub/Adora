@@ -9,6 +9,7 @@ import morgan from "morgan";
 import authRoutes from "./routes/auth.route.js";
 import adRoutes from "./routes/ad.routes.js";
 import creditRoutes from "./routes/credit.routes.js";
+import locationRoutes from "./routes/location.routes.js";
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.use(morgan("dev"));
 app.use("/api/auth", authRoutes);
 app.use("/api/ads", adRoutes);
 app.use("/api/credits", creditRoutes);
+app.use("/api/locations", locationRoutes);
 
 app.use("/api/health", (req, res) => {
   res.status(200).json({

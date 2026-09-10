@@ -292,7 +292,7 @@ export const sendVerificationEmail = async (email, token) => {
                             ">
 
                                 <a
-                                    href="${process.env.FRONTEND_URL}"
+                                    href="${process.env.CLIENT_URL}"
                                     style="
                                         color: #8b5cf6;
                                         text-decoration: none;
@@ -304,7 +304,7 @@ export const sendVerificationEmail = async (email, token) => {
                                 &nbsp; • &nbsp;
 
                                 <a
-                                    href="${process.env.FRONTEND_URL}/terms"
+                                    href="${process.env.CLIENT_URL}/terms"
                                     style="
                                         color: #8b5cf6;
                                         text-decoration: none;
@@ -316,7 +316,7 @@ export const sendVerificationEmail = async (email, token) => {
                                 &nbsp; • &nbsp;
 
                                 <a
-                                    href="${process.env.FRONTEND_URL}/privacy"
+                                    href="${process.env.CLIENT_URL}/privacy"
                                     style="
                                         color: #8b5cf6;
                                         text-decoration: none;

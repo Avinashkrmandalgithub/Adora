@@ -162,3 +162,21 @@ export const resetPassword = async (token, newPassword) => {
     throw new Error(`Password reset failed: ${error.message}`);
   }
 };
+
+export const getCurrentUser = async (userId) => {
+  const user = await User.findById(userId)
+    .select("_id email credits isEmailVerified createdAt")
+    .lean();
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  return {
+    userId: user._id,
+    email: user.email,
+    credits: user.credits,
+    isEmailVerified: user.isEmailVerified,
+    createdAt: user.createdAt,
+  };
+};

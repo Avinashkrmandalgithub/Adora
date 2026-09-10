@@ -1,5 +1,7 @@
+import User from "../models/User.model.js";
 import {
   forgotPassword,
+  getCurrentUser,
   loginUser,
   registerUser,
   resetPassword,
@@ -176,6 +178,25 @@ export const resetPasswordController = async (req, res) => {
     });
   } catch (error) {
     return res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const getCurrentUserController = async (req, res) => {
+  try {
+    const user = await getCurrentUser(req.user.userId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Current user fetched successfully",
+      data: user,
+    });
+  } catch (error) {
+    console.error("Get current user error:", error);
+
+    return res.status(404).json({
       success: false,
       message: error.message,
     });
