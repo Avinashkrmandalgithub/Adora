@@ -2,7 +2,7 @@ import resend from "../config/resend.js";
 
 export const sendVerificationEmail = async (email, token) => {
   try {
-    const verificationUrl = `${process.env.CLIENT_URL}/api/auth/verify-email?token=${encodeURIComponent(token)}`;
+    const verificationUrl = `${process.env.CLIENT_URL}/verify-email?token=${encodeURIComponent(token)}`;
 
     const logoUrl = process.env.EMAIL_LOGO_URL;
 
@@ -368,7 +368,7 @@ export const sendVerificationEmail = async (email, token) => {
 
 export const sendPasswordResetEmail = async (email, token) => {
   try {
-    const resetUrl = `${process.env.CLIENT_URL}/api/auth/reset-password?token=${encodeURIComponent(token)}`;
+    const resetUrl = `${process.env.CLIENT_URL}/reset-password?token=${encodeURIComponent(token)}`;
 
     const logoUrl = process.env.EMAIL_LOGO_URL;
 

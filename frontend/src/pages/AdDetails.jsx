@@ -262,10 +262,10 @@ const AdDetails = () => {
 
   const services = Array.isArray(ad.services) ? ad.services : [];
 
-  const availableFor = Array.isArray(ad.availableFor)
-    ? ad.availableFor
-    : ad.availableFor
-      ? [ad.availableFor]
+  const attentionTo = Array.isArray(ad.attentionTo)
+    ? ad.attentionTo
+    : ad.attentionTo
+      ? [ad.attentionTo]
       : [];
 
   const placeOfService = Array.isArray(ad.placeOfService)
@@ -479,18 +479,18 @@ const AdDetails = () => {
             AVAILABLE FOR
         =================================================== */}
 
-        {availableFor.length > 0 && (
+        {attentionTo.length > 0 && (
           <section className="mt-10 border-t border-white/10 pt-10">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10">
                 <UserRound size={20} className="text-violet-400" />
               </div>
 
-              <h2 className="text-2xl font-bold">Available for</h2>
+              <h2 className="text-2xl font-bold">Attention to</h2>
             </div>
 
             <div className="mt-6 flex flex-wrap gap-3">
-              {availableFor.map((item) => (
+              {attentionTo.map((item) => (
                 <span
                   key={item}
                   className="rounded-xl border border-white/10 bg-white/3 px-4 py-2.5 text-sm text-white/65"

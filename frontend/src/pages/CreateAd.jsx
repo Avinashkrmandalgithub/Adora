@@ -1,197 +1,57 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Loader2, MapPin, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import {
-  ArrowLeft,
-  ImagePlus,
-  MapPin,
-  Plus,
-  X,
-  Loader2,
-  ChevronDown,
-} from "lucide-react";
+
+import SuggestionInput from "../components/create-ad/SuggestionInput";
+import ImageUploader from "../components/create-ad/ImageUploader";
+
+import { categories, profileFields, workTypes } from "../data/adOptions";
+import { createAd } from "../services/ad.service";
 import api from "../services/api";
 
-const categories = [
-  "Electronics",
-  "Jobs",
-  "Services",
-  "Education",
-  "Real Estate",
-  "Vehicles",
-  "Fashion",
-  "Home & Living",
-  "Sports",
-  "Mobile Phones",
-  "Computers",
-  "Other",
-];
+const initialForm = {
+  title: "",
+  description: "",
+  age: "",
+  category: "",
+  workType: "",
 
-const workTypes = [
-  "Web Development",
-  "Web Design",
-  "Graphic Design",
-  "Digital Marketing",
-  "Content Writing",
-  "Photography",
-  "Video Editing",
-  "Tutoring",
-  "Repair Services",
-  "Professional Services",
-];
+  country: "",
+  state: "",
+  city: "",
+  area: "",
 
-const SuggestionInput = ({
-  label,
-  value,
-  onChange,
-  suggestions = [],
-  placeholder,
-  disabled = false,
-  loading = false,
-}) => {
-  const [open, setOpen] = useState(false);
+  ethnicity: "",
+  nationality: "",
+  hair: "",
+  breast: "",
+  bodyType: "",
+  appearance: "",
+  profileType: "",
 
-  const isLocationSuggestion =
-    suggestions.length > 0 && typeof suggestions[0] === "object";
+  services: "",
+  attentionTo: "",
+  placeOfService: "",
 
-  const getSuggestionKey = (suggestion, index) => {
-    if (typeof suggestion === "string") {
-      return `${suggestion}-${index}`;
-    }
-
-    return suggestion.placeId || `${suggestion.displayName}-${index}`;
-  };
-
-  const getSuggestionTitle = (suggestion) => {
-    if (typeof suggestion === "string") {
-      return suggestion;
-    }
-
-    return suggestion.city || suggestion.displayName;
-  };
-
-  const getSuggestionSubtitle = (suggestion) => {
-    if (typeof suggestion === "string") {
-      return "";
-    }
-
-    return [suggestion.state, suggestion.country].filter(Boolean).join(", ");
-  };
-
-  const selectSuggestion = (suggestion) => {
-    onChange(suggestion);
-    setOpen(false);
-  };
-
-  return (
-    <div className="relative">
-      <label className="mb-2 block text-sm font-medium text-zinc-300">
-        {label}
-      </label>
-
-      <div className="relative">
-        <input
-          type="text"
-          value={value}
-          disabled={disabled}
-          placeholder={placeholder}
-          onChange={(e) => {
-            onChange(e.target.value);
-            setOpen(true);
-          }}
-          onFocus={() => {
-            if (suggestions.length > 0) {
-              setOpen(true);
-            }
-          }}
-          onBlur={() => {
-            setTimeout(() => setOpen(false), 150);
-          }}
-          className="w-full rounded-xl border border-white/10 bg-[#111114] px-4 py-3 pr-10 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-white/30 disabled:cursor-not-allowed disabled:opacity-40"
-        />
-
-        {loading ? (
-          <Loader2
-            size={17}
-            className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-zinc-500"
-          />
-        ) : (
-          <ChevronDown
-            size={17}
-            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-600"
-          />
-        )}
-      </div>
-
-      {open && suggestions.length > 0 && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-xl border border-white/10 bg-[#18181b] shadow-2xl">
-          {suggestions.map((suggestion, index) => (
-            <button
-              key={getSuggestionKey(suggestion, index)}
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => selectSuggestion(suggestion)}
-              className="flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-white/5"
-            >
-              {/* Location icon only for location suggestions */}
-              {isLocationSuggestion ? (
-                <MapPin size={16} className="mt-0.5 shrink-0 text-violet-400" />
-              ) : (
-                <span className="mt-0.5 w-4 shrink-0 text-violet-400">•</span>
-              )}
-
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-zinc-200">
-                  {getSuggestionTitle(suggestion)}
-                </p>
-
-                {getSuggestionSubtitle(suggestion) && (
-                  <p className="mt-0.5 truncate text-xs text-zinc-500">
-                    {getSuggestionSubtitle(suggestion)}
-                  </p>
-                )}
-              </div>
-            </button>
-          ))}
-        </div>
-      )}
-
-      {open &&
-        !loading &&
-        value.trim().length >= 2 &&
-        suggestions.length === 0 && (
-          <div className="absolute left-0 right-0 top-full z-50 mt-2 rounded-xl border border-white/10 bg-[#18181b] px-4 py-3 text-sm text-zinc-500 shadow-2xl">
-            No suggestions found
-          </div>
-        )}
-    </div>
-  );
+  phone: "",
+  whatsapp: "",
+  telegram: "",
+  arattai: "",
 };
 
 const CreateAd = () => {
   const navigate = useNavigate();
-  const fileInputRef = useRef(null);
 
-  const [form, setForm] = useState({
-    title: "",
-    description: "",
-    category: "",
-    workType: "",
-    country: "",
-    state: "",
-    city: "",
-    whatsapp: "",
-    telegram: "",
-  });
+  const [form, setForm] = useState(initialForm);
 
   const [images, setImages] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
-  // Location autocomplete
   const [locationSuggestions, setLocationSuggestions] = useState([]);
   const [locationLoading, setLocationLoading] = useState(false);
 
-  // Search Indian locations
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
   useEffect(() => {
     const query = form.city.trim();
 
@@ -224,8 +84,8 @@ const CreateAd = () => {
   }, [form.city]);
 
   const updateField = (field, value) => {
-    setForm((prev) => ({
-      ...prev,
+    setForm((previous) => ({
+      ...previous,
       [field]: value,
     }));
 
@@ -233,8 +93,8 @@ const CreateAd = () => {
   };
 
   const handleLocationInput = (value) => {
-    setForm((prev) => ({
-      ...prev,
+    setForm((previous) => ({
+      ...previous,
       city: value,
       state: "",
       country: "",
@@ -245,9 +105,9 @@ const CreateAd = () => {
   };
 
   const handleLocationSelect = (location) => {
-    setForm((prev) => ({
-      ...prev,
-      country: "India",
+    setForm((previous) => ({
+      ...previous,
+      country: location.country || "India",
       state: location.state || "",
       city: location.city || "",
     }));
@@ -259,7 +119,9 @@ const CreateAd = () => {
   const handleImages = (event) => {
     const selectedFiles = Array.from(event.target.files || []);
 
-    if (!selectedFiles.length) return;
+    if (!selectedFiles.length) {
+      return;
+    }
 
     const remainingSlots = 5 - images.length;
 
@@ -288,78 +150,157 @@ const CreateAd = () => {
       return;
     }
 
-    setImages((prev) => [...prev, ...filesToAdd]);
+    setImages((previous) => [...previous, ...filesToAdd]);
     setError("");
 
     event.target.value = "";
   };
 
   const removeImage = (index) => {
-    setImages((prev) => prev.filter((_, imageIndex) => imageIndex !== index));
+    setImages((previous) =>
+      previous.filter((_, imageIndex) => imageIndex !== index),
+    );
+  };
+
+  const parseCommaSeparated = (value) => {
+    return value
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  };
+
+  const validateForm = () => {
+    if (!form.title.trim()) {
+      return "Title is required.";
+    }
+
+    if (form.title.trim().length < 3) {
+      return "Title must be at least 3 characters.";
+    }
+
+    if (!form.description.trim()) {
+      return "Description is required.";
+    }
+
+    if (!form.category) {
+      return "Please select a category.";
+    }
+
+    if (!form.workType) {
+      return "Please select a work type.";
+    }
+
+    const age = Number(form.age);
+
+    if (!form.age || !Number.isInteger(age) || age < 18 || age > 100) {
+      return "Age must be between 18 and 100.";
+    }
+
+    if (!form.country || !form.state || !form.city) {
+      return "Please select a valid Indian location from the suggestions.";
+    }
+
+    if (images.length === 0) {
+      return "Please upload at least one image.";
+    }
+
+    const hasContact = [
+      form.phone,
+      form.whatsapp,
+      form.telegram,
+      form.arattai,
+    ].some((value) => value.trim());
+
+    if (!hasContact) {
+      return "Please add at least one contact method.";
+    }
+
+    return "";
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    setError("");
+    const validationError = validateForm();
 
-    if (!form.title.trim()) {
-      setError("Title is required.");
-      return;
-    }
-
-    if (!form.description.trim()) {
-      setError("Description is required.");
-      return;
-    }
-
-    if (!form.category) {
-      setError("Please select a category.");
-      return;
-    }
-
-    if (!form.country || !form.state || !form.city) {
-      setError("Please select a valid Indian location from the suggestions.");
-      return;
-    }
-
-    if (images.length === 0) {
-      setError("Please upload at least one image.");
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
     try {
       setLoading(true);
+      setError("");
 
       const formData = new FormData();
 
       formData.append("title", form.title.trim());
       formData.append("description", form.description.trim());
+      formData.append("age", String(Number(form.age)));
       formData.append("category", form.category);
+      formData.append("workType", form.workType);
 
-      formData.append("location[country]", form.country);
-      formData.append("location[state]", form.state);
-      formData.append("location[city]", form.city);
+      formData.append(
+        "location",
+        JSON.stringify({
+          country: form.country,
+          state: form.state,
+          city: form.city,
+          area: form.area.trim() || null,
+        }),
+      );
 
-      formData.append("contact[whatsapp]", form.whatsapp.trim());
+      formData.append(
+        "profile",
+        JSON.stringify({
+          ethnicity: form.ethnicity.trim() || null,
+          nationality: form.nationality.trim() || null,
+          hair: form.hair.trim() || null,
+          breast: form.breast.trim() || null,
+          bodyType: form.bodyType.trim() || null,
+          appearance: form.appearance.trim() || null,
+          profileType: form.profileType.trim() || null,
+        }),
+      );
 
-      formData.append("contact[telegram]", form.telegram.trim());
+      formData.append(
+        "services",
+        JSON.stringify(parseCommaSeparated(form.services)),
+      );
+
+      formData.append(
+        "attentionTo",
+        JSON.stringify(parseCommaSeparated(form.attentionTo)),
+      );
+
+      formData.append(
+        "placeOfService",
+        JSON.stringify(parseCommaSeparated(form.placeOfService)),
+      );
+
+      formData.append(
+        "contact",
+        JSON.stringify({
+          phone: form.phone.trim() || null,
+          whatsapp: form.whatsapp.trim() || null,
+          telegram: form.telegram.trim() || null,
+          arattai: form.arattai.trim() || null,
+        }),
+      );
 
       images.forEach((image) => {
         formData.append("images", image);
       });
 
-      await api.post("/ads", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
+      await createAd(formData);
 
       navigate("/my-ads");
     } catch (error) {
       console.error("Create ad error:", error);
 
-      setError(error.response?.data?.message || "Unable to create your ad.");
+      setError(
+        error.response?.data?.message || "Unable to create your advertisement.",
+      );
     } finally {
       setLoading(false);
     }
@@ -367,8 +308,7 @@ const CreateAd = () => {
 
   return (
     <div className="min-h-screen bg-[#09090b] text-white">
-      <main className="mx-auto max-w-5xl px-6 py-10">
-        {/* Header */}
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         <div className="mb-8">
           <button
             type="button"
@@ -383,135 +323,146 @@ const CreateAd = () => {
             Create listing
           </p>
 
-          <h2 className="mt-2 text-3xl font-bold">Post your advertisement</h2>
+          <h1 className="mt-2 text-3xl font-bold">Post your advertisement</h1>
 
-          <p className="mt-2 text-zinc-400">
-            Add clear information so people can find and contact you.
+          <p className="mt-2 text-sm text-zinc-400">
+            Add clear and accurate information so people can find your listing.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* ================= BASIC INFORMATION ================= */}
-          <section className="rounded-2xl border border-white/10 bg-[#111114] p-6">
-            <h3 className="text-lg font-semibold">Basic information</h3>
+          {/* BASIC INFORMATION */}
+
+          <section className="rounded-2xl border border-white/10 bg-[#111114] p-5 sm:p-6">
+            <h2 className="text-lg font-semibold">Basic information</h2>
 
             <div className="mt-6 space-y-5">
-              {/* Title */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-zinc-300">
-                  Title
+                  Title <span className="text-red-400">*</span>
                 </label>
 
                 <input
                   type="text"
                   value={form.title}
-                  onChange={(e) => updateField("title", e.target.value)}
+                  onChange={(event) => updateField("title", event.target.value)}
                   placeholder="What are you offering?"
-                  maxLength={120}
+                  maxLength={100}
                   className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
                 />
               </div>
 
-              {/* Description */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-zinc-300">
-                  Description
+                  Description <span className="text-red-400">*</span>
                 </label>
 
                 <textarea
                   value={form.description}
-                  onChange={(e) => updateField("description", e.target.value)}
+                  onChange={(event) =>
+                    updateField("description", event.target.value)
+                  }
                   placeholder="Describe your advertisement..."
                   rows={6}
-                  maxLength={5000}
+                  maxLength={2000}
                   className="w-full resize-none rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
                 />
               </div>
 
-              {/* Category + Work Type */}
-              <div className="grid gap-5 md:grid-cols-2">
+              <div className="grid gap-5 md:grid-cols-3">
                 <SuggestionInput
                   label="Category"
+                  required
                   value={form.category}
                   onChange={(value) => updateField("category", value)}
                   suggestions={categories}
-                  placeholder="Search category..."
+                  placeholder="Select category..."
                 />
 
                 <SuggestionInput
                   label="Work Type"
+                  required
                   value={form.workType}
                   onChange={(value) => updateField("workType", value)}
                   suggestions={workTypes}
-                  placeholder="Search work type..."
+                  placeholder="Select work type..."
                 />
+
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-zinc-300">
+                    Age <span className="text-red-400">*</span>
+                  </label>
+
+                  <input
+                    type="number"
+                    min="18"
+                    max="100"
+                    value={form.age}
+                    onChange={(event) => updateField("age", event.target.value)}
+                    placeholder="18+"
+                    className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
+                  />
+                </div>
               </div>
             </div>
           </section>
 
-          {/* ================= LOCATION ================= */}
-          <section className="rounded-2xl border border-white/10 bg-[#111114] p-6">
+          {/* LOCATION */}
+
+          <section className="rounded-2xl border border-white/10 bg-[#111114] p-5 sm:p-6">
             <div className="flex items-center gap-2">
               <MapPin size={19} />
-
-              <h3 className="text-lg font-semibold">Location</h3>
+              <h2 className="text-lg font-semibold">Location</h2>
             </div>
 
             <p className="mt-2 text-sm text-zinc-500">
-              Search for your city or area in India.
+              Search and select a city in India.
             </p>
 
             <div className="mt-6">
               <SuggestionInput
-                label="City / Area"
+                label="City"
+                required
                 value={form.city}
                 onChange={handleLocationInput}
                 suggestions={locationSuggestions}
-                placeholder="Type at least 2 characters..."
+                placeholder="Type city name..."
                 loading={locationLoading}
               />
             </div>
 
-            {form.city && (
-              <div className="mt-4 grid gap-5 md:grid-cols-3">
-                {/* Country */}
+            {form.country && form.state && form.city && (
+              <div className="mt-5 grid gap-5 md:grid-cols-3">
                 <div>
                   <label className="mb-2 block text-sm font-medium text-zinc-300">
                     Country
                   </label>
 
                   <input
-                    type="text"
                     value={form.country}
                     readOnly
-                    placeholder="Select location"
                     className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-zinc-400 outline-none"
                   />
                 </div>
 
-                {/* State */}
                 <div>
                   <label className="mb-2 block text-sm font-medium text-zinc-300">
                     State
                   </label>
 
                   <input
-                    type="text"
                     value={form.state}
                     readOnly
-                    placeholder="Select location"
                     className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-zinc-400 outline-none"
                   />
                 </div>
 
-                {/* City */}
                 <div>
                   <label className="mb-2 block text-sm font-medium text-zinc-300">
-                    Selected City
+                    City
                   </label>
 
                   <input
-                    type="text"
                     value={form.city}
                     readOnly
                     className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-zinc-400 outline-none"
@@ -520,137 +471,185 @@ const CreateAd = () => {
               </div>
             )}
 
-            {/* Selected location indicator */}
-            {form.country && form.state && form.city && (
-              <div className="mt-5 flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-3 text-sm text-emerald-400">
-                <MapPin size={16} />
+            <div className="mt-5">
+              <label className="mb-2 block text-sm font-medium text-zinc-300">
+                Area <span className="text-zinc-600">(optional)</span>
+              </label>
 
-                <span>
-                  {form.city}, {form.state}, {form.country}
-                </span>
-              </div>
-            )}
+              <input
+                type="text"
+                value={form.area}
+                onChange={(event) => updateField("area", event.target.value)}
+                placeholder="Area / locality"
+                className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
+              />
+            </div>
           </section>
 
-          {/* ================= CONTACT ================= */}
-          <section className="rounded-2xl border border-white/10 bg-[#111114] p-6">
-            <h3 className="text-lg font-semibold">Contact</h3>
+          {/* PROFILE */}
+
+          <section className="rounded-2xl border border-white/10 bg-[#111114] p-5 sm:p-6">
+            <h2 className="text-lg font-semibold">Profile information</h2>
 
             <p className="mt-2 text-sm text-zinc-500">
-              Add at least one way for interested people to contact you.
+              Optional information that can help users understand the listing.
             </p>
 
             <div className="mt-6 grid gap-5 md:grid-cols-2">
-              {/* WhatsApp */}
-              <div>
-                <label className="mb-2 block text-sm font-medium text-zinc-300">
-                  WhatsApp
-                </label>
+              {profileFields.map((field) => (
+                <div key={field.key}>
+                  <label className="mb-2 block text-sm font-medium text-zinc-300">
+                    {field.label}
+                  </label>
 
-                <input
-                  type="text"
-                  value={form.whatsapp}
-                  onChange={(e) => updateField("whatsapp", e.target.value)}
-                  placeholder="+91 98765 43210"
-                  className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
-                />
-              </div>
-
-              {/* Telegram */}
-              <div>
-                <label className="mb-2 block text-sm font-medium text-zinc-300">
-                  Telegram
-                </label>
-
-                <input
-                  type="text"
-                  value={form.telegram}
-                  onChange={(e) => updateField("telegram", e.target.value)}
-                  placeholder="@username"
-                  className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
-                />
-              </div>
-            </div>
-          </section>
-
-          {/* ================= IMAGES ================= */}
-          <section className="rounded-2xl border border-white/10 bg-[#111114] p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-semibold">Photos</h3>
-
-                <p className="mt-1 text-sm text-zinc-500">
-                  Add up to 5 images. Maximum 5MB each.
-                </p>
-              </div>
-
-              <span className="text-sm text-zinc-500">{images.length}/5</span>
-            </div>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={handleImages}
-              className="hidden"
-            />
-
-            <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
-              {images.map((image, index) => (
-                <div
-                  key={`${image.name}-${index}`}
-                  className="group relative aspect-square overflow-hidden rounded-xl border border-white/10 bg-black"
-                >
-                  <img
-                    src={URL.createObjectURL(image)}
-                    alt={`Preview ${index + 1}`}
-                    className="h-full w-full object-cover"
+                  <input
+                    type="text"
+                    value={form[field.key]}
+                    onChange={(event) =>
+                      updateField(field.key, event.target.value)
+                    }
+                    placeholder={field.placeholder}
+                    className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
                   />
-
-                  <button
-                    type="button"
-                    onClick={() => removeImage(index)}
-                    className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition group-hover:opacity-100"
-                  >
-                    <X size={16} />
-                  </button>
-
-                  {index === 0 && (
-                    <span className="absolute bottom-2 left-2 rounded-md bg-black/70 px-2 py-1 text-[10px] font-medium">
-                      Main photo
-                    </span>
-                  )}
                 </div>
               ))}
-
-              {images.length < 5 && (
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="flex aspect-square flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-[#09090b] text-zinc-500 transition hover:border-white/30 hover:text-white"
-                >
-                  <ImagePlus size={24} />
-
-                  <span className="mt-2 text-xs">Add photos</span>
-                </button>
-              )}
             </div>
           </section>
 
-          {/* ================= ERROR ================= */}
+          {/* SERVICES */}
+
+          <section className="rounded-2xl border border-white/10 bg-[#111114] p-5 sm:p-6">
+            <h2 className="text-lg font-semibold">Listing details</h2>
+
+            <p className="mt-2 text-sm text-zinc-500">
+              For multiple values, separate them with commas.
+            </p>
+
+            <div className="mt-6 space-y-5">
+              <div>
+                <label className="mb-2 block text-sm font-medium text-zinc-300">
+                  Services
+                </label>
+
+                <input
+                  type="text"
+                  value={form.services}
+                  onChange={(event) =>
+                    updateField("services", event.target.value)
+                  }
+                  placeholder="Service 1, Service 2, Service 3"
+                  className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-medium text-zinc-300">
+                  Attention To
+                </label>
+
+                <input
+                  type="text"
+                  value={form.attentionTo}
+                  onChange={(event) =>
+                    updateField("attentionTo", event.target.value)
+                  }
+                  placeholder="Option 1, Option 2"
+                  className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-medium text-zinc-300">
+                  Place of Service
+                </label>
+
+                <input
+                  type="text"
+                  value={form.placeOfService}
+                  onChange={(event) =>
+                    updateField("placeOfService", event.target.value)
+                  }
+                  placeholder="Option 1, Option 2"
+                  className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* CONTACT */}
+
+          <section className="rounded-2xl border border-white/10 bg-[#111114] p-5 sm:p-6">
+            <h2 className="text-lg font-semibold">Contact</h2>
+
+            <p className="mt-2 text-sm text-zinc-500">
+              At least one contact method is required.
+            </p>
+
+            <div className="mt-6 grid gap-5 md:grid-cols-2">
+              {[
+                {
+                  key: "phone",
+                  label: "Phone",
+                  placeholder: "+91 98765 43210",
+                },
+                {
+                  key: "whatsapp",
+                  label: "WhatsApp",
+                  placeholder: "+91 98765 43210",
+                },
+                {
+                  key: "telegram",
+                  label: "Telegram",
+                  placeholder: "@username",
+                },
+                {
+                  key: "arattai",
+                  label: "Arattai",
+                  placeholder: "@username",
+                },
+              ].map((field) => (
+                <div key={field.key}>
+                  <label className="mb-2 block text-sm font-medium text-zinc-300">
+                    {field.label}
+                  </label>
+
+                  <input
+                    type="text"
+                    value={form[field.key]}
+                    onChange={(event) =>
+                      updateField(field.key, event.target.value)
+                    }
+                    placeholder={field.placeholder}
+                    className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* IMAGES */}
+
+          <ImageUploader
+            images={images}
+            onAdd={handleImages}
+            onRemove={removeImage}
+          />
+
+          {/* ERROR */}
+
           {error && (
             <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
               {error}
             </div>
           )}
 
-          {/* ================= SUBMIT ================= */}
+          {/* SUBMIT */}
+
           <div className="flex justify-end">
             <button
               type="submit"
               disabled={loading}
-              className="flex min-w-45 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 font-semibold text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-w-48 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 font-semibold text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? (
                 <>

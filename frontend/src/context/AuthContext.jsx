@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import api from "../services/api";
+
+import { getCurrentUser, loginUser } from "../services/auth.service";
 
 const AuthContext = createContext(null);
 
@@ -10,7 +11,6 @@ export const AuthProvider = ({ children }) => {
   const fetchCurrentUser = async () => {
     const token = localStorage.getItem("accessToken");
 
-    // No token = not logged in
     if (!token) {
       setUser(null);
       setLoading(false);
@@ -18,7 +18,7 @@ export const AuthProvider = ({ children }) => {
     }
 
     try {
-      const response = await api.get("/auth/me");
+      const response = await getCurrentUser();
 
       const currentUser = response.data?.data || response.data?.user;
 
@@ -35,7 +35,6 @@ export const AuthProvider = ({ children }) => {
         error.response?.data || error.message,
       );
 
-      // Only remove token when server explicitly says unauthorized
       if (error.response?.status === 401) {
         localStorage.removeItem("accessToken");
         setUser(null);
@@ -50,20 +49,26 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (email, password, turnstileToken = null) => {
-    const response = await api.post("/auth/login", {
+    const response = await loginUser({
       email,
       password,
       turnstileToken,
     });
 
-    const accessToken = response.data.data.accessToken;
+    const accessToken = response.data?.data?.accessToken;
+
+    if (!accessToken) {
+      throw new Error("Access token was not returned");
+    }
 
     localStorage.setItem("accessToken", accessToken);
 
-    setUser({
+    const loggedInUser = {
       userId: response.data.data.userId,
       email: response.data.data.email,
-    });
+    };
+
+    setUser(loggedInUser);
 
     return response.data;
   };

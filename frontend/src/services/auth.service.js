@@ -12,9 +12,10 @@ export const verifyEmail = (token) => {
   return api.get(`/auth/verify-email?token=${encodeURIComponent(token)}`);
 };
 
-export const resendVerificationEmail = (email) => {
+export const resendVerificationEmail = (email, turnstileToken = null) => {
   return api.post("/auth/resend-verification", {
     email,
+    turnstileToken,
   });
 };
 

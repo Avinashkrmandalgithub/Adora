@@ -24,6 +24,14 @@ import NotFound from "./pages/not_found/NotFound.jsx";
 function App() {
   const location = useLocation();
 
+  const noNavbarRoutes = [
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password",
+    "/verify-email",
+  ];
+
   const isNotFoundPage =
     ![
       "/",
@@ -43,13 +51,18 @@ function App() {
     !location.pathname.startsWith("/edit-ad/") &&
     !location.pathname.startsWith("/promote-ad/");
 
+  const hideNavbar =
+    noNavbarRoutes.includes(location.pathname) || isNotFoundPage;
+
   return (
     <>
-      {!isNotFoundPage && <Navbar />}
+      {!hideNavbar && <Navbar />}
 
       <Routes>
         {/* Public routes */}
         <Route path="/" element={<Home />} />
+
+        {/* Auth routes - NO NAVBAR */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -67,10 +80,15 @@ function App() {
         {/* Protected routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/create-ad" element={<CreateAd />} />
+
           <Route path="/my-ads" element={<MyAds />} />
+
           <Route path="/credits" element={<Credits />} />
+
           <Route path="/profile" element={<Profile />} />
+
           <Route path="/edit-ad/:id" element={<EditAd />} />
+
           <Route path="/promote-ad/:id" element={<PromoteAd />} />
         </Route>
 
