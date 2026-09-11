@@ -10,7 +10,7 @@ const adSchema = new mongoose.Schema(
       index: true,
     },
 
-    // Basic ad information
+    // Basic information
     title: {
       type: String,
       required: true,
@@ -26,34 +26,121 @@ const adSchema = new mongoose.Schema(
       maxlength: 2000,
     },
 
+    age: {
+      type: Number,
+      required: true,
+      min: 18,
+      max: 100,
+    },
+
     category: {
       type: String,
       required: true,
       trim: true,
-      index: true,
+    },
+
+    workType: {
+      type: String,
+      required: true,
+      trim: true,
     },
 
     // Location
     location: {
       country: {
         type: String,
+        required: true,
         trim: true,
       },
 
       state: {
         type: String,
+        required: true,
         trim: true,
       },
 
       city: {
         type: String,
+        required: true,
         trim: true,
-        index: true,
       },
+
+      area: {
+        type: String,
+        trim: true,
+        default: null,
+      },
+    },
+
+    // Profile attributes
+    profile: {
+      ethnicity: {
+        type: String,
+        trim: true,
+        default: null,
+      },
+
+      nationality: {
+        type: String,
+        trim: true,
+        default: null,
+      },
+
+      hair: {
+        type: String,
+        trim: true,
+        default: null,
+      },
+
+      breast: {
+        type: String,
+        trim: true,
+        default: null,
+      },
+
+      bodyType: {
+        type: String,
+        trim: true,
+        default: null,
+      },
+
+      appearance: {
+        type: String,
+        trim: true,
+        default: null,
+      },
+
+      profileType: {
+        type: String,
+        trim: true,
+        default: null,
+      },
+    },
+
+    // Listing attributes
+    services: {
+      type: [String],
+      default: [],
+    },
+
+    attentionTo: {
+      type: [String],
+      default: [],
+    },
+
+    placeOfService: {
+      type: [String],
+      default: [],
     },
 
     // Contact options
     contact: {
+      phone: {
+        type: String,
+        trim: true,
+        default: null,
+      },
+
       whatsapp: {
         type: String,
         trim: true,
@@ -65,32 +152,44 @@ const adSchema = new mongoose.Schema(
         trim: true,
         default: null,
       },
+
+      arattai: {
+        type: String,
+        trim: true,
+        default: null,
+      },
     },
 
     // Images
-    images: [
-      {
-        url: {
-          type: String,
-          required: true,
-        },
+    images: {
+      type: [
+        {
+          url: {
+            type: String,
+            required: true,
+          },
 
-        publicId: {
-          type: String,
-          required: true,
+          publicId: {
+            type: String,
+            required: true,
+          },
         },
+      ],
+      validate: {
+        validator: (images) =>
+          images.length >= 1 && images.length <= 5,
+        message: "Ad must have between 1 and 5 images",
       },
-    ],
+    },
 
     // Ad status
     status: {
       type: String,
       enum: ["active", "inactive", "expired"],
       default: "active",
-      index: true,
     },
 
-    // Future credit / promotion system
+    // Promotion
     promotion: {
       isBoosted: {
         type: Boolean,
@@ -129,11 +228,38 @@ const adSchema = new mongoose.Schema(
       },
     },
   },
-
   {
     timestamps: true,
-  },
+  }
 );
+
+// Main listing queries
+adSchema.index({
+  status: 1,
+  category: 1,
+  createdAt: -1,
+});
+
+adSchema.index({
+  status: 1,
+  category: 1,
+  "location.state": 1,
+  "location.city": 1,
+  createdAt: -1,
+});
+
+// At least one contact method is required
+adSchema.pre("validate", function (next) {
+  const { phone, whatsapp, telegram, arattai } = this.contact || {};
+
+  if (!phone && !whatsapp && !telegram && !arattai) {
+    return next(
+      new Error("At least one contact method is required")
+    );
+  }
+
+  next();
+});
 
 const Ad = mongoose.model("Ad", adSchema);
 

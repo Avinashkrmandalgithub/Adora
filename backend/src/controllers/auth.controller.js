@@ -1,13 +1,18 @@
-import User from "../models/User.model.js";
 import {
   forgotPassword,
   getCurrentUser,
   loginUser,
   registerUser,
+  resendVerificationEmail,
   resetPassword,
   verifyUserEmail,
 } from "../services/auth.service.js";
+
 import { verifyTurnstileToken } from "../services/turnstile.service.js";
+
+/* =========================
+   REGISTER
+========================= */
 
 export const register = async (req, res) => {
   try {
@@ -20,16 +25,15 @@ export const register = async (req, res) => {
       });
     }
 
-    // const isHuman = await verifyTurnstileToken(turnstileToken, req.ip);
     const isHuman =
       process.env.NODE_ENV === "development"
         ? true
         : await verifyTurnstileToken(turnstileToken, req.ip);
 
     if (!isHuman) {
-      return res.status(403).json({
+      return res.status(400).json({
         success: false,
-        message: "Security verification failed. Please try again.",
+        message: "Bot verification failed",
       });
     }
 
@@ -37,41 +41,55 @@ export const register = async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      message: "Account created successfully. Please verify your email.",
-      data: {
-        userId: result.userId,
-        email: result.email,
-      },
+      message:
+        "Registration successful. Please check your email to verify your account.",
+      data: result,
     });
   } catch (error) {
+    console.error("Register error:", error);
+
     return res.status(400).json({
       success: false,
       message: error.message,
     });
   }
 };
+
+/* =========================
+   VERIFY EMAIL
+========================= */
 
 export const verifyEmail = async (req, res) => {
   try {
     const { token } = req.query;
 
+    if (!token) {
+      return res.status(400).json({
+        success: false,
+        message: "Verification token is required",
+      });
+    }
+
     const result = await verifyUserEmail(token);
 
     return res.status(200).json({
       success: true,
-      message: "Email verified successfully. Your account is now active.",
-      data: {
-        userId: result.userId,
-        email: result.email,
-      },
+      message: "Email verified successfully",
+      data: result,
     });
   } catch (error) {
+    console.error("Email verification error:", error);
+
     return res.status(400).json({
       success: false,
       message: error.message,
     });
   }
 };
+
+/* =========================
+   LOGIN
+========================= */
 
 export const login = async (req, res) => {
   try {
@@ -84,16 +102,15 @@ export const login = async (req, res) => {
       });
     }
 
-    // const isHuman = await verifyTurnstileToken(turnstileToken, req.ip);
     const isHuman =
       process.env.NODE_ENV === "development"
         ? true
         : await verifyTurnstileToken(turnstileToken, req.ip);
 
     if (!isHuman) {
-      return res.status(403).json({
+      return res.status(400).json({
         success: false,
-        message: "Security verification failed. Please try again.",
+        message: "Bot verification failed",
       });
     }
 
@@ -102,19 +119,67 @@ export const login = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Login successful",
-      data: {
-        userId: result.userId,
-        email: result.email,
-        accessToken: result.accessToken,
-      },
+      data: result,
     });
   } catch (error) {
+    console.error("Login error:", error);
+
     return res.status(401).json({
       success: false,
       message: error.message,
     });
   }
 };
+
+/* =========================
+   RESEND VERIFICATION
+========================= */
+
+export const resendVerification = async (req, res) => {
+  try {
+    const { email, turnstileToken } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: "Email is required",
+      });
+    }
+
+    const isHuman =
+      process.env.NODE_ENV === "development"
+        ? true
+        : await verifyTurnstileToken(turnstileToken, req.ip);
+
+    if (!isHuman) {
+      return res.status(400).json({
+        success: false,
+        message: "Bot verification failed",
+      });
+    }
+
+    await resendVerificationEmail(email);
+
+    // Generic response
+    // Don't reveal whether account exists
+    return res.status(200).json({
+      success: true,
+      message:
+        "If the account exists and is not verified, a verification email has been sent.",
+    });
+  } catch (error) {
+    console.error("Resend verification error:", error);
+
+    return res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+/* =========================
+   FORGOT PASSWORD
+========================= */
 
 export const forgotPasswordController = async (req, res) => {
   try {
@@ -127,16 +192,15 @@ export const forgotPasswordController = async (req, res) => {
       });
     }
 
-    // const isHuman = await verifyTurnstileToken(turnstileToken, req.ip);
     const isHuman =
       process.env.NODE_ENV === "development"
         ? true
         : await verifyTurnstileToken(turnstileToken, req.ip);
 
     if (!isHuman) {
-      return res.status(403).json({
+      return res.status(400).json({
         success: false,
-        message: "Security verification failed. Please try again.",
+        message: "Bot verification failed",
       });
     }
 
@@ -148,12 +212,18 @@ export const forgotPasswordController = async (req, res) => {
         "If an account exists with this email, a password reset link has been sent.",
     });
   } catch (error) {
+    console.error("Forgot password error:", error);
+
     return res.status(400).json({
       success: false,
       message: error.message,
     });
   }
 };
+
+/* =========================
+   RESET PASSWORD
+========================= */
 
 export const resetPasswordController = async (req, res) => {
   try {
@@ -162,7 +232,7 @@ export const resetPasswordController = async (req, res) => {
     if (!token || !newPassword) {
       return res.status(400).json({
         success: false,
-        message: "Token and new password are required",
+        message: "Reset token and new password are required",
       });
     }
 
@@ -170,13 +240,12 @@ export const resetPasswordController = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Password reset successfully.",
-      data: {
-        userId: result.userId,
-        email: result.email,
-      },
+      message: "Password reset successfully",
+      data: result,
     });
   } catch (error) {
+    console.error("Reset password error:", error);
+
     return res.status(400).json({
       success: false,
       message: error.message,
@@ -184,14 +253,17 @@ export const resetPasswordController = async (req, res) => {
   }
 };
 
+/* =========================
+   GET CURRENT USER
+========================= */
+
 export const getCurrentUserController = async (req, res) => {
   try {
-    const user = await getCurrentUser(req.user.userId);
+    const result = await getCurrentUser(req.user.userId);
 
     return res.status(200).json({
       success: true,
-      message: "Current user fetched successfully",
-      data: user,
+      data: result,
     });
   } catch (error) {
     console.error("Get current user error:", error);

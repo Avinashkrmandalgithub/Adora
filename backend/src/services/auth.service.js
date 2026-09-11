@@ -1,15 +1,31 @@
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
+
 import User from "../models/User.model.js";
+
 import {
   sendPasswordResetEmail,
   sendVerificationEmail,
 } from "./email.service.js";
+
 import { generateAccessToken } from "../utils/jwt.js";
 
+const hashToken = (token) => {
+  return crypto.createHash("sha256").update(token).digest("hex");
+};
+
+const normalizeEmail = (email) => {
+  return email.trim().toLowerCase();
+};
+
+//  REGISTER
 export const registerUser = async (email, password) => {
   try {
-    const existingUser = await User.findOne({ email });
+    const normalizedEmail = normalizeEmail(email);
+
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+    });
 
     if (existingUser) {
       throw new Error("An account with this email already exists");
@@ -17,18 +33,26 @@ export const registerUser = async (email, password) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const verificationToken = crypto.randomBytes(32).toString("hex");
+    // Raw token -> email link ke liye
+    const rawVerificationToken = crypto.randomBytes(32).toString("hex");
+
+    // DB mein sirf hashed token store hoga
+    const verificationToken = hashToken(rawVerificationToken);
 
     const verificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
     const user = await User.create({
-      email,
+      email: normalizedEmail,
       password: hashedPassword,
+
       emailVerificationToken: verificationToken,
       emailVerificationExpires: verificationExpires,
+
+      isEmailVerified: false,
     });
 
-    await sendVerificationEmail(user.email, verificationToken);
+    // Email mein raw token jayega
+    await sendVerificationEmail(user.email, rawVerificationToken);
 
     return {
       userId: user._id,
@@ -39,14 +63,20 @@ export const registerUser = async (email, password) => {
   }
 };
 
+/* =========================
+   VERIFY EMAIL
+========================= */
+
 export const verifyUserEmail = async (token) => {
   try {
     if (!token) {
       throw new Error("Verification token is required");
     }
 
+    const hashedToken = hashToken(token);
+
     const user = await User.findOne({
-      emailVerificationToken: token,
+      emailVerificationToken: hashedToken,
       emailVerificationExpires: {
         $gt: new Date(),
       },
@@ -71,9 +101,56 @@ export const verifyUserEmail = async (token) => {
   }
 };
 
+/* =========================
+   RESEND VERIFICATION
+========================= */
+
+export const resendVerificationEmail = async (email) => {
+  try {
+    const normalizedEmail = normalizeEmail(email);
+
+    const user = await User.findOne({
+      email: normalizedEmail,
+    });
+
+    // Don't reveal whether account exists
+    if (!user) {
+      return;
+    }
+
+    // Already verified
+    if (user.isEmailVerified) {
+      return;
+    }
+
+    const rawVerificationToken = crypto.randomBytes(32).toString("hex");
+
+    const verificationToken = hashToken(rawVerificationToken);
+
+    const verificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+    user.emailVerificationToken = verificationToken;
+    user.emailVerificationExpires = verificationExpires;
+
+    await user.save();
+
+    await sendVerificationEmail(user.email, rawVerificationToken);
+  } catch (error) {
+    throw new Error(`Resend verification failed: ${error.message}`);
+  }
+};
+
+/* =========================
+   LOGIN
+========================= */
+
 export const loginUser = async (email, password) => {
   try {
-    const user = await User.findOne({ email });
+    const normalizedEmail = normalizeEmail(email);
+
+    const user = await User.findOne({
+      email: normalizedEmail,
+    });
 
     if (!user) {
       throw new Error("Invalid email or password");
@@ -85,6 +162,7 @@ export const loginUser = async (email, password) => {
       throw new Error("Invalid email or password");
     }
 
+    // Email verification required before login
     if (!user.isEmailVerified) {
       throw new Error("Please verify your email before logging in");
     }
@@ -101,16 +179,27 @@ export const loginUser = async (email, password) => {
   }
 };
 
+/* =========================
+   FORGOT PASSWORD
+========================= */
+
 export const forgotPassword = async (email) => {
   try {
-    const user = await User.findOne({ email });
+    const normalizedEmail = normalizeEmail(email);
 
-    // not to  reveal whether email exists
+    const user = await User.findOne({
+      email: normalizedEmail,
+    });
+
+    // Don't reveal whether email exists
     if (!user) {
       return;
     }
 
-    const resetToken = crypto.randomBytes(32).toString("hex");
+    const rawResetToken = crypto.randomBytes(32).toString("hex");
+
+    const resetToken = hashToken(rawResetToken);
+
     const resetExpires = new Date(Date.now() + 15 * 60 * 1000);
 
     user.passwordResetToken = resetToken;
@@ -118,11 +207,15 @@ export const forgotPassword = async (email) => {
 
     await user.save();
 
-    await sendPasswordResetEmail(user.email, resetToken);
+    await sendPasswordResetEmail(user.email, rawResetToken);
   } catch (error) {
     throw new Error(`Password reset request failed: ${error.message}`);
   }
 };
+
+/* =========================
+   RESET PASSWORD
+========================= */
 
 export const resetPassword = async (token, newPassword) => {
   try {
@@ -134,8 +227,10 @@ export const resetPassword = async (token, newPassword) => {
       throw new Error("New password is required");
     }
 
+    const hashedToken = hashToken(token);
+
     const user = await User.findOne({
-      passwordResetToken: token,
+      passwordResetToken: hashedToken,
       passwordResetExpires: {
         $gt: new Date(),
       },
@@ -148,7 +243,6 @@ export const resetPassword = async (token, newPassword) => {
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
     user.password = hashedPassword;
-
     user.passwordResetToken = null;
     user.passwordResetExpires = null;
 
@@ -162,6 +256,10 @@ export const resetPassword = async (token, newPassword) => {
     throw new Error(`Password reset failed: ${error.message}`);
   }
 };
+
+/* =========================
+   GET CURRENT USER
+========================= */
 
 export const getCurrentUser = async (userId) => {
   const user = await User.findById(userId)

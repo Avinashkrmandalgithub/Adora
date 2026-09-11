@@ -7,14 +7,38 @@ import {
   updateAd,
 } from "../services/ad.service.js";
 
+const parseJson = (value, fallback = undefined) => {
+  if (value === undefined || value === null || value === "") {
+    return fallback;
+  }
+
+  try {
+    return JSON.parse(value);
+  } catch {
+    throw new Error("Invalid JSON data received");
+  }
+};
+
 export const createAdController = async (req, res) => {
   try {
-    const { title, description, category, location, contact } = req.body;
+    const {
+      title,
+      description,
+      age,
+      category,
+      workType,
+      location,
+      profile,
+      services,
+      attentionTo,
+      placeOfService,
+      contact,
+    } = req.body;
 
-    if (!title || !description || !category) {
+    if (!title || !description || !age || !category || !workType) {
       return res.status(400).json({
         success: false,
-        message: "Title, description and category are required",
+        message: "Title, description, age, category and work type are required",
       });
     }
 
@@ -23,11 +47,20 @@ export const createAdController = async (req, res) => {
       {
         title,
         description,
+        age: Number(age),
         category,
-        location: location ? JSON.parse(location) : undefined,
-        contact: contact ? JSON.parse(contact) : undefined,
+        workType,
+
+        location: parseJson(location),
+        profile: parseJson(profile),
+
+        services: parseJson(services, []),
+        attentionTo: parseJson(attentionTo, []),
+        placeOfService: parseJson(placeOfService, []),
+
+        contact: parseJson(contact),
       },
-      req.files,
+      req.files || [],
     );
 
     return res.status(201).json({
@@ -107,8 +140,20 @@ export const getMyAdsController = async (req, res) => {
 
 export const updateAdController = async (req, res) => {
   try {
-    const { title, description, category, location, contact, removeImages } =
-      req.body;
+    const {
+      title,
+      description,
+      age,
+      category,
+      workType,
+      location,
+      profile,
+      services,
+      attentionTo,
+      placeOfService,
+      contact,
+      removeImages,
+    } = req.body;
 
     const ad = await updateAd(
       req.user.userId,
@@ -116,12 +161,21 @@ export const updateAdController = async (req, res) => {
       {
         title,
         description,
+        age: age !== undefined ? Number(age) : undefined,
         category,
-        location: location ? JSON.parse(location) : undefined,
-        contact: contact ? JSON.parse(contact) : undefined,
+        workType,
+
+        location: parseJson(location),
+        profile: parseJson(profile),
+
+        services: parseJson(services),
+        attentionTo: parseJson(attentionTo),
+        placeOfService: parseJson(placeOfService),
+
+        contact: parseJson(contact),
         removeImages,
       },
-      req.files,
+      req.files || [],
     );
 
     return res.status(200).json({

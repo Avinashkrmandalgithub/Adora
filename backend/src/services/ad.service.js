@@ -1,16 +1,77 @@
 import Ad from "../models/Ad.model.js";
+
 import { deleteImage, uploadImage } from "./cloudinary.service.js";
 
-export const createAd = async (userId, adData, files = []) => {
-  try {
-    const { title, description, category, location, contact } = adData;
+const escapeRegex = (value) => {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
 
-    const images = [];
+const parseArrayQuery = (value) => {
+  if (!value) return [];
+
+  if (Array.isArray(value)) {
+    return value.filter(Boolean);
+  }
+
+  try {
+    const parsed = JSON.parse(value);
+
+    if (Array.isArray(parsed)) {
+      return parsed.filter(Boolean);
+    }
+
+    return [parsed];
+  } catch {
+    return value
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+};
+
+const hasContactMethod = (contact) => {
+  return Boolean(
+    contact?.phone ||
+    contact?.whatsapp ||
+    contact?.telegram ||
+    contact?.arattai,
+  );
+};
+
+export const createAd = async (userId, adData, files = []) => {
+  const uploadedImages = [];
+
+  try {
+    const {
+      title,
+      description,
+      age,
+      category,
+      workType,
+      location,
+      profile,
+      services,
+      attentionTo,
+      placeOfService,
+      contact,
+    } = adData;
+
+    if (!files.length) {
+      throw new Error("At least one image is required");
+    }
+
+    if (files.length > 5) {
+      throw new Error("Maximum 5 images are allowed");
+    }
+
+    if (!hasContactMethod(contact)) {
+      throw new Error("At least one contact method is required");
+    }
 
     for (const file of files) {
       const uploadedImage = await uploadImage(file.buffer);
 
-      images.push({
+      uploadedImages.push({
         url: uploadedImage.url,
         publicId: uploadedImage.publicId,
       });
@@ -18,16 +79,39 @@ export const createAd = async (userId, adData, files = []) => {
 
     const ad = await Ad.create({
       user: userId,
+
       title,
       description,
+      age,
       category,
+      workType,
+
       location,
+      profile,
+
+      services: services || [],
+      attentionTo: attentionTo || [],
+      placeOfService: placeOfService || [],
+
       contact,
-      images,
+
+      images: uploadedImages,
     });
 
     return ad;
   } catch (error) {
+    // Cleanup Cloudinary uploads if DB creation fails
+    for (const image of uploadedImages) {
+      try {
+        await deleteImage(image.publicId);
+      } catch (cleanupError) {
+        console.error(
+          `Failed to cleanup image: ${image.publicId}`,
+          cleanupError,
+        );
+      }
+    }
+
     throw new Error(`Failed to create ad: ${error.message}`);
   }
 };
@@ -47,6 +131,8 @@ export const getMyAds = async (userId) => {
 };
 
 export const updateAd = async (userId, adId, adData, files = []) => {
+  const newlyUploadedImages = [];
+
   try {
     const ad = await Ad.findById(adId);
 
@@ -54,15 +140,26 @@ export const updateAd = async (userId, adId, adData, files = []) => {
       throw new Error("Ad not found");
     }
 
-    // Ownership check
     if (ad.user.toString() !== userId.toString()) {
       throw new Error("You are not allowed to update this ad");
     }
 
-    const { title, description, category, location, contact, removeImages } =
-      adData;
+    const {
+      title,
+      description,
+      age,
+      category,
+      workType,
+      location,
+      profile,
+      services,
+      attentionTo,
+      placeOfService,
+      contact,
+      removeImages,
+    } = adData;
 
-    // Update basic fields only if provided
+    // Basic fields
     if (title !== undefined) {
       ad.title = title;
     }
@@ -71,49 +168,110 @@ export const updateAd = async (userId, adId, adData, files = []) => {
       ad.description = description;
     }
 
+    if (age !== undefined) {
+      ad.age = age;
+    }
+
     if (category !== undefined) {
       ad.category = category;
     }
 
+    if (workType !== undefined) {
+      ad.workType = workType;
+    }
+
+    // Location
     if (location !== undefined) {
       ad.location = location;
     }
 
+    // Profile
+    if (profile !== undefined) {
+      ad.profile = profile;
+    }
+
+    // Listing attributes
+    if (services !== undefined) {
+      ad.services = services;
+    }
+
+    if (attentionTo !== undefined) {
+      ad.attentionTo = attentionTo;
+    }
+
+    if (placeOfService !== undefined) {
+      ad.placeOfService = placeOfService;
+    }
+
+    // Contact
     if (contact !== undefined) {
       ad.contact = contact;
     }
 
-    // Remove selected old images
+    // Remove old images
     if (removeImages) {
-      const publicIds = JSON.parse(removeImages);
+      let publicIds = [];
+
+      try {
+        publicIds = JSON.parse(removeImages);
+      } catch {
+        throw new Error("Invalid removeImages data");
+      }
+
+      if (!Array.isArray(publicIds)) {
+        throw new Error("Invalid removeImages data");
+      }
 
       for (const publicId of publicIds) {
         const existingImage = ad.images.find(
           (image) => image.publicId === publicId,
         );
 
-        if (existingImage) {
-          await deleteImage(publicId);
-
-          ad.images = ad.images.filter((image) => image.publicId !== publicId);
+        if (!existingImage) {
+          continue;
         }
+
+        await deleteImage(publicId);
+
+        ad.images = ad.images.filter((image) => image.publicId !== publicId);
       }
     }
 
     // Add new images
-    for (const file of files) {
-      const uploadedImage = await uploadImage(file.buffer);
+    if (files.length) {
+      if (ad.images.length + files.length > 5) {
+        throw new Error("Maximum 5 images are allowed");
+      }
 
-      ad.images.push({
-        url: uploadedImage.url,
-        publicId: uploadedImage.publicId,
-      });
+      for (const file of files) {
+        const uploadedImage = await uploadImage(file.buffer);
+
+        const image = {
+          url: uploadedImage.url,
+          publicId: uploadedImage.publicId,
+        };
+
+        newlyUploadedImages.push(image);
+        ad.images.push(image);
+      }
     }
 
     await ad.save();
 
     return ad;
   } catch (error) {
+    // Cleanup only images uploaded during this update
+    for (const image of newlyUploadedImages) {
+      try {
+        await deleteImage(image.publicId);
+      } catch (cleanupError) {
+        console.error(
+          `Failed to cleanup image: ${image.publicId}`,
+          cleanupError,
+        );
+      }
+    }
+
     throw new Error(`Failed to update ad: ${error.message}`);
   }
 };
@@ -126,12 +284,11 @@ export const deleteAd = async (userId, adId) => {
       throw new Error("Ad not found");
     }
 
-    // Ownership check
     if (ad.user.toString() !== userId.toString()) {
       throw new Error("You are not allowed to delete this ad");
     }
 
-    // Delete all images from Cloudinary
+    // Delete all Cloudinary images
     for (const image of ad.images) {
       try {
         await deleteImage(image.publicId);
@@ -143,7 +300,6 @@ export const deleteAd = async (userId, adId) => {
       }
     }
 
-    // Delete ad from MongoDB
     await Ad.findByIdAndDelete(adId);
 
     return {
@@ -162,6 +318,19 @@ export const getAllAds = async (query) => {
       country,
       state,
       city,
+
+      ethnicity,
+      nationality,
+      breast,
+      hair,
+      bodyType,
+      appearance,
+      profileType,
+
+      services,
+      attentionTo,
+      placeOfService,
+
       page = 1,
       limit = 20,
       sort = "newest",
@@ -169,7 +338,7 @@ export const getAllAds = async (query) => {
 
     const currentPage = Math.max(Number(page) || 1, 1);
 
-    const perPage = Math.min(Math.max(Number(limit) || 20, 1), 100);
+    const perPage = Math.min(Math.max(Number(limit) || 20, 1), 50);
 
     const skip = (currentPage - 1) * perPage;
 
@@ -179,8 +348,10 @@ export const getAllAds = async (query) => {
 
     // Search
     if (search?.trim()) {
+      const searchText = escapeRegex(search.trim());
+
       const searchRegex = {
-        $regex: search.trim(),
+        $regex: searchText,
         $options: "i",
       };
 
@@ -189,31 +360,93 @@ export const getAllAds = async (query) => {
 
     // Category
     if (category?.trim()) {
+      const categoryRegex = escapeRegex(category.trim());
+
       matchStage.category = {
-        $regex: `^${category.trim()}$`,
+        $regex: `^${categoryRegex}$`,
         $options: "i",
       };
     }
 
     // Location
     if (country?.trim()) {
+      const countryRegex = escapeRegex(country.trim());
+
       matchStage["location.country"] = {
-        $regex: `^${country.trim()}$`,
+        $regex: `^${countryRegex}$`,
         $options: "i",
       };
     }
 
     if (state?.trim()) {
+      const stateRegex = escapeRegex(state.trim());
+
       matchStage["location.state"] = {
-        $regex: `^${state.trim()}$`,
+        $regex: `^${stateRegex}$`,
         $options: "i",
       };
     }
 
     if (city?.trim()) {
+      const cityRegex = escapeRegex(city.trim());
+
       matchStage["location.city"] = {
-        $regex: `^${city.trim()}$`,
+        $regex: `^${cityRegex}$`,
         $options: "i",
+      };
+    }
+
+    // Profile filters
+    if (ethnicity?.trim()) {
+      matchStage["profile.ethnicity"] = ethnicity.trim();
+    }
+
+    if (nationality?.trim()) {
+      matchStage["profile.nationality"] = nationality.trim();
+    }
+
+    if (breast?.trim()) {
+      matchStage["profile.breast"] = breast.trim();
+    }
+
+    if (hair?.trim()) {
+      matchStage["profile.hair"] = hair.trim();
+    }
+
+    if (bodyType?.trim()) {
+      matchStage["profile.bodyType"] = bodyType.trim();
+    }
+
+    if (appearance?.trim()) {
+      matchStage["profile.appearance"] = appearance.trim();
+    }
+
+    if (profileType?.trim()) {
+      matchStage["profile.profileType"] = profileType.trim();
+    }
+
+    // Array filters
+    const serviceList = parseArrayQuery(services);
+
+    if (serviceList.length) {
+      matchStage.services = {
+        $all: serviceList,
+      };
+    }
+
+    const attentionList = parseArrayQuery(attentionTo);
+
+    if (attentionList.length) {
+      matchStage.attentionTo = {
+        $all: attentionList,
+      };
+    }
+
+    const placeList = parseArrayQuery(placeOfService);
+
+    if (placeList.length) {
+      matchStage.placeOfService = {
+        $all: placeList,
       };
     }
 
@@ -241,7 +474,7 @@ export const getAllAds = async (query) => {
         $match: matchStage,
       },
 
-      // Calculate current promotion rank
+      // Calculate active promotion rank
       {
         $addFields: {
           promotionRank: {
@@ -308,7 +541,7 @@ export const getAllAds = async (query) => {
         },
       },
 
-      // Highest promotion first
+      // Promoted listings first
       {
         $sort: {
           promotionRank: -1,
@@ -317,7 +550,7 @@ export const getAllAds = async (query) => {
         },
       },
 
-      // Pagination
+      // Pagination + total
       {
         $facet: {
           data: [

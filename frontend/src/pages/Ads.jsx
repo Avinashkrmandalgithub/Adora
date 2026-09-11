@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search } from "lucide-react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { ChevronDown, ChevronRight, MapPin, Search } from "lucide-react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import api from "../services/api";
 
@@ -25,9 +25,7 @@ const Ads = () => {
   const { category: categorySlug, city: citySlug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // ---------------------------------------------------------
-  // SEO ROUTE RESOLUTION
-  // ---------------------------------------------------------
+  const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
 
   const resolvedCategory = useMemo(() => {
     if (!categorySlug) return "";
@@ -62,10 +60,6 @@ const Ads = () => {
     return stateEntry?.[0] || "";
   }, [resolvedCity]);
 
-  // ---------------------------------------------------------
-  // MAIN STATE
-  // ---------------------------------------------------------
-
   const [ads, setAds] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -87,23 +81,14 @@ const Ads = () => {
 
   const [page, setPage] = useState(Number(searchParams.get("page")) || 1);
 
-  // ---------------------------------------------------------
-  // SEARCH MODAL
-  // ---------------------------------------------------------
-
   const [searchModalOpen, setSearchModalOpen] = useState(false);
 
   const [filters, setFilters] = useState({
     category: resolvedCategory || searchParams.get("category") || "",
-
     keyword: searchParams.get("search") || "",
-
     state: resolvedState || searchParams.get("state") || "",
-
     city: resolvedCity || searchParams.get("city") || "",
-
     area: searchParams.get("area") || "",
-
     profileType: "",
     nationality: "",
     appearance: "",
@@ -112,10 +97,6 @@ const Ads = () => {
     availableFor: "",
     placeOfService: "",
   });
-
-  // ---------------------------------------------------------
-  // PAGINATION
-  // ---------------------------------------------------------
 
   const [pagination, setPagination] = useState({
     currentPage: 1,
@@ -126,10 +107,6 @@ const Ads = () => {
     hasPreviousPage: false,
   });
 
-  // ---------------------------------------------------------
-  // LOCATION DATA
-  // ---------------------------------------------------------
-
   const states = useMemo(() => Object.keys(indianLocations), []);
 
   const availableCities = useMemo(() => {
@@ -139,10 +116,6 @@ const Ads = () => {
 
     return indianLocations[filters.state] || [];
   }, [filters.state]);
-
-  // ---------------------------------------------------------
-  // FILTER UPDATE
-  // ---------------------------------------------------------
 
   const updateFilter = (key, value) => {
     setFilters((previous) => ({
@@ -173,10 +146,6 @@ const Ads = () => {
         break;
     }
   };
-
-  // ---------------------------------------------------------
-  // FETCH ADS
-  // ---------------------------------------------------------
 
   const fetchAds = async ({
     currentSearch = search,
@@ -235,10 +204,6 @@ const Ads = () => {
     }
   };
 
-  // ---------------------------------------------------------
-  // INITIAL LOAD
-  // ---------------------------------------------------------
-
   useEffect(() => {
     fetchAds({
       currentSearch: search,
@@ -249,13 +214,9 @@ const Ads = () => {
       currentSort: sort,
     });
 
-    // Run once on initial page load.
+    // Initial page load only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // ---------------------------------------------------------
-  // MODAL SEARCH
-  // ---------------------------------------------------------
 
   const handleModalSearch = (event) => {
     event.preventDefault();
@@ -294,6 +255,7 @@ const Ads = () => {
 
     setSearchParams(params);
     setSearchModalOpen(false);
+    setCategoryMenuOpen(false);
 
     fetchAds({
       currentSearch: newSearch,
@@ -304,10 +266,6 @@ const Ads = () => {
       currentSort: sort,
     });
   };
-
-  // ---------------------------------------------------------
-  // CLEAR FILTERS
-  // ---------------------------------------------------------
 
   const handleClearFilters = () => {
     const emptyFilters = {
@@ -347,10 +305,6 @@ const Ads = () => {
     });
   };
 
-  // ---------------------------------------------------------
-  // SORT
-  // ---------------------------------------------------------
-
   const handleSortChange = (value) => {
     setSort(value);
     setPage(1);
@@ -388,10 +342,6 @@ const Ads = () => {
     });
   };
 
-  // ---------------------------------------------------------
-  // PAGINATION
-  // ---------------------------------------------------------
-
   const handlePageChange = (newPage) => {
     setPage(newPage);
 
@@ -415,10 +365,6 @@ const Ads = () => {
       behavior: "smooth",
     });
   };
-
-  // ---------------------------------------------------------
-  // PROMOTION
-  // ---------------------------------------------------------
 
   const isPromotionActive = (expiresAt) => {
     return Boolean(expiresAt && new Date(expiresAt).getTime() > Date.now());
@@ -447,10 +393,6 @@ const Ads = () => {
     return null;
   };
 
-  // ---------------------------------------------------------
-  // PAGE CONTENT
-  // ---------------------------------------------------------
-
   const pageTitle =
     resolvedCategory && resolvedCity
       ? `${resolvedCategory} in ${resolvedCity}`
@@ -460,13 +402,10 @@ const Ads = () => {
           ? `Listings in ${resolvedCity}`
           : "Discover Listings";
 
-  // ---------------------------------------------------------
-  // RENDER
-  // ---------------------------------------------------------
+  const breadcrumbCategory = resolvedCategory || category || "All Listings";
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-white">
-      {/* Search Modal */}
+    <div className="min-h-screen overflow-x-hidden bg-[#09090b] text-white">
       <SearchModal
         open={searchModalOpen}
         onClose={() => setSearchModalOpen(false)}
@@ -479,54 +418,169 @@ const Ads = () => {
         onClear={handleClearFilters}
       />
 
-      {/* Search Header */}
-      {/* <section className="border-b border-white/[0.06] bg-[#0d0d10]">
-        <div className="mx-auto max-w-5xl px-4 py-7 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
+      <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-5 sm:px-6 sm:pt-7 lg:px-8">
+        {/* Breadcrumb */}
+        <div className="relative mb-4 flex items-center gap-1.5 text-xs sm:text-sm">
+          <Link
+            to="/"
+            className="font-medium text-zinc-500 transition hover:text-violet-300"
+          >
+            Adora India
+          </Link>
 
-            <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-violet-400">
-              Adora India
-            </span>
-          </div>
-
-          <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">
-            {pageTitle}
-          </h1>
+          <ChevronRight size={14} className="shrink-0 text-zinc-700" />
 
           <button
             type="button"
-            onClick={() => setSearchModalOpen(true)}
-            className="group mt-6 flex h-14 w-full items-center rounded-2xl border border-white/10 bg-[#111115] px-5 text-left shadow-lg shadow-black/20 transition hover:border-violet-500/30 hover:bg-[#15151a]"
+            onClick={() => setCategoryMenuOpen((previous) => !previous)}
+            className={`group flex max-w-[70vw] items-center gap-1 rounded-lg px-1.5 py-1 font-semibold transition ${
+              categoryMenuOpen
+                ? "bg-violet-500/10 text-violet-300"
+                : "text-zinc-300 hover:bg-white/[0.04] hover:text-white"
+            }`}
           >
-            <Search
-              size={20}
-              className="mr-3 shrink-0 text-zinc-500 transition group-hover:text-violet-400"
+            <span className="truncate">{breadcrumbCategory}</span>
+
+            <ChevronDown
+              size={13}
+              className={`shrink-0 transition-transform ${
+                categoryMenuOpen ? "rotate-180" : ""
+              }`}
             />
-
-            <span className="flex-1 truncate text-sm text-zinc-500">
-              {search || "Search by city, category or keyword..."}
-            </span>
-
-            <span className="hidden rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-black transition hover:bg-zinc-200 sm:block">
-              Search
-            </span>
           </button>
+
+          {resolvedCity && (
+            <>
+              <ChevronRight size={14} className="shrink-0 text-zinc-700" />
+
+              <span className="flex min-w-0 items-center gap-1 text-zinc-500">
+                <MapPin size={12} className="shrink-0 text-violet-400" />
+
+                <span className="truncate">{resolvedCity}</span>
+              </span>
+            </>
+          )}
+
+          {categoryMenuOpen && (
+            <div className="absolute left-0 top-[calc(100%+8px)] z-40 w-full max-w-[430px] overflow-hidden rounded-2xl border border-white/10 bg-[#111116]/98 p-2 shadow-2xl shadow-black/50 backdrop-blur-2xl sm:w-[430px]">
+              <div className="px-3 pb-2 pt-2">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-violet-400">
+                  Categories
+                </p>
+
+                <p className="mt-1 text-xs text-zinc-600">
+                  Browse listings by category
+                </p>
+              </div>
+
+              <Link
+                to="/ads"
+                onClick={() => setCategoryMenuOpen(false)}
+                className="flex items-center justify-between rounded-xl px-3 py-3 text-sm text-zinc-400 transition hover:bg-white/[0.05] hover:text-white"
+              >
+                <span>All Listings</span>
+
+                <ChevronRight size={14} className="text-zinc-700" />
+              </Link>
+
+              <div className="max-h-[320px] overflow-y-auto">
+                {allCategories.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = item.name === resolvedCategory;
+
+                  return (
+                    <Link
+                      key={item.name}
+                      to={`/category/${slugify(item.name)}`}
+                      onClick={() => setCategoryMenuOpen(false)}
+                      className={`group flex items-center gap-3 rounded-xl px-3 py-3 transition ${
+                        isActive
+                          ? "bg-violet-500/10 text-violet-300"
+                          : "text-zinc-400 hover:bg-white/[0.05] hover:text-white"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                          isActive
+                            ? "bg-violet-500/15 text-violet-300"
+                            : "bg-white/[0.04] text-zinc-500 group-hover:text-violet-300"
+                        }`}
+                      >
+                        <Icon size={16} />
+                      </span>
+
+                      <span className="flex-1 truncate text-sm font-medium">
+                        {item.name}
+                      </span>
+
+                      <ChevronRight
+                        size={14}
+                        className="text-zinc-700 transition group-hover:text-violet-400"
+                      />
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
-      </section> */}
 
-      {/* Main */}
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+        {/* Search */}
+        <button
+          type="button"
+          onClick={() => setSearchModalOpen(true)}
+          className="group flex w-full items-center rounded-2xl border border-white/10 bg-[#111115] px-3 py-2.5 text-left shadow-lg shadow-black/10 transition hover:border-violet-500/30 hover:bg-[#141419] sm:px-4"
+        >
+          <Search
+            size={19}
+            className="ml-1 shrink-0 text-zinc-500 transition group-hover:text-violet-400 sm:ml-2"
+          />
+
+          <span className="min-w-0 flex-1 truncate px-3 py-2 text-xs text-zinc-500 sm:px-4 sm:text-sm">
+            {search || "Search by city, category or keyword..."}
+          </span>
+
+          <span className="hidden shrink-0 rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-black transition hover:bg-zinc-200 sm:block">
+            Search
+          </span>
+
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/10 text-violet-300 sm:hidden">
+            <Search size={17} />
+          </span>
+        </button>
+
+        {/* Page heading */}
+        <div className="mt-7 flex flex-col gap-2 sm:mt-8 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-violet-400 sm:text-xs">
+              Adora India
+            </p>
+
+            <h1 className="mt-1.5 text-2xl font-black tracking-tight sm:text-3xl">
+              {pageTitle}
+            </h1>
+          </div>
+
+          {resolvedCity && (
+            <div className="flex items-center gap-1.5 text-xs text-zinc-500">
+              <MapPin size={14} className="text-violet-400" />
+              {resolvedCity}
+            </div>
+          )}
+        </div>
+
         {/* Toolbar */}
-        <AdsToolbar
-          totalAds={pagination.totalAds}
-          loading={loading}
-          sort={sort}
-          setSort={handleSortChange}
-          onOpenFilters={() => setSearchModalOpen(true)}
-        />
+        <div className="mt-6">
+          <AdsToolbar
+            totalAds={pagination.totalAds}
+            loading={loading}
+            sort={sort}
+            setSort={handleSortChange}
+            onOpenFilters={() => setSearchModalOpen(true)}
+          />
+        </div>
 
-        {/* Active Filters */}
+        {/* Active filters */}
         <ActiveFilters
           search={search}
           category={category}
@@ -537,9 +591,11 @@ const Ads = () => {
 
         {/* Listings */}
         {loading ? (
-          <AdsSkeleton count={6} />
+          <div className="mt-6">
+            <AdsSkeleton count={6} />
+          </div>
         ) : ads.length === 0 ? (
-          <div className="mt-8 rounded-3xl border border-white/[0.07] bg-white/[0.02] px-6 py-20 text-center">
+          <div className="mt-6 rounded-3xl border border-white/[0.07] bg-white/[0.02] px-6 py-20 text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-500/10">
               <Search size={24} className="text-violet-400" />
             </div>
@@ -559,14 +615,13 @@ const Ads = () => {
             </button>
           </div>
         ) : (
-          <div className="mt-8 space-y-4">
+          <div className="mt-6 space-y-4 sm:mt-7 sm:space-y-5">
             {ads.map((ad) => (
               <AdListItem key={ad._id} ad={ad} promotion={getPromotion(ad)} />
             ))}
           </div>
         )}
 
-        {/* Pagination */}
         <Pagination pagination={pagination} onPageChange={handlePageChange} />
       </main>
     </div>
