@@ -13,4 +13,4 @@ Disallow: /create-ad
 Disallow: /edit-ad/
 Disallow: /promote-ad/
 
-Sitemap: https://YOUR-DOMAIN.com/sitemap.xml
+Sitemap: https://adoraindia.vercel.app/sitemap.xml
