@@ -58,22 +58,20 @@ const ActiveFilters = ({
       {activeFilters.map(([key, value]) => (
         <span
           key={key}
-          className="inline-flex max-w-full items-center rounded-full border border-violet-500/20 bg-violet-500/[0.08] px-3 py-1.5 text-xs font-medium text-violet-300"
+          className="inline-flex max-w-full items-center rounded-full border border-violet-500/20 bg-violet-500/8 px-3 py-1.5 text-xs font-medium text-violet-300"
         >
           <span className="mr-1.5 text-violet-400/60">
             {FILTER_LABELS[key]}:
           </span>
 
-          <span className="max-w-[180px] truncate sm:max-w-[260px]">
-            {value}
-          </span>
+          <span className="max-w-45 truncate sm:max-w-65">{value}</span>
         </span>
       ))}
 
       <button
         type="button"
         onClick={onClear}
-        className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-zinc-500 transition hover:bg-white/[0.05] hover:text-white"
+        className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-zinc-500 transition hover:bg-white/5 hover:text-white"
       >
         <X size={13} />
         Clear all

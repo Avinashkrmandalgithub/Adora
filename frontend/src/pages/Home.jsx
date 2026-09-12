@@ -153,7 +153,7 @@ const Home = () => {
           HERO
       ========================================================= */}
 
-      <section className="relative isolate flex min-h-[620px] items-center overflow-hidden border-b border-white/10 sm:min-h-[680px] lg:min-h-[72vh]">
+      <section className="relative isolate flex min-h-155 items-center overflow-hidden border-b border-white/10 sm:min-h-170 lg:min-h-[72vh]">
         <div
           className="absolute inset-0 -z-30 bg-cover bg-position-[center_right] sm:bg-center"
           style={{

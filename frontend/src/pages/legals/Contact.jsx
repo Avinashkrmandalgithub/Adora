@@ -27,7 +27,7 @@ const Contact = () => {
         <div className="grid gap-4 sm:grid-cols-2">
           <a
             href="mailto:support@adora.in"
-            className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-white/20 hover:bg-white/[0.05]"
+            className="rounded-2xl border border-white/10 bg-white/3 p-6 transition hover:border-white/20 hover:bg-white/5"
           >
             <Mail size={22} className="text-zinc-300" />
             <h2 className="mt-4 font-semibold text-white">Support Email</h2>
@@ -36,7 +36,7 @@ const Contact = () => {
 
           <a
             href="mailto:safety@adora.in"
-            className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-white/20 hover:bg-white/[0.05]"
+            className="rounded-2xl border border-white/10 bg-white/3 p-6 transition hover:border-white/20 hover:bg-white/5"
           >
             <MessageSquare size={22} className="text-zinc-300" />
             <h2 className="mt-4 font-semibold text-white">Safety & Reports</h2>

@@ -54,7 +54,7 @@ const Help = () => {
           {topics.map((topic) => (
             <section
               key={topic.title}
-              className="rounded-2xl border border-white/10 bg-white/[0.03] p-5"
+              className="rounded-2xl border border-white/10 bg-white/3 p-5"
             >
               <h2 className="font-semibold text-white">{topic.title}</h2>
               <p className="mt-2 text-sm leading-6 text-zinc-500">

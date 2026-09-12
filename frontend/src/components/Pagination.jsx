@@ -48,7 +48,7 @@ const Pagination = ({ pagination, onPageChange }) => {
           disabled={!hasPreviousPage}
           onClick={() => onPageChange(currentPage - 1)}
           aria-label="Previous page"
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-400 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white disabled:cursor-not-allowed disabled:opacity-25"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/3 text-zinc-400 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white disabled:cursor-not-allowed disabled:opacity-25"
         >
           <ChevronLeft size={17} />
         </button>
@@ -77,7 +77,7 @@ const Pagination = ({ pagination, onPageChange }) => {
                 className={`flex h-10 min-w-10 items-center justify-center rounded-xl px-3 text-sm font-semibold transition ${
                   isCurrent
                     ? "bg-white text-black shadow-lg shadow-white/5"
-                    : "border border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
+                    : "border border-white/10 bg-white/3 text-zinc-400 hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
                 }`}
               >
                 {page}
@@ -91,7 +91,7 @@ const Pagination = ({ pagination, onPageChange }) => {
           disabled={!hasNextPage}
           onClick={() => onPageChange(currentPage + 1)}
           aria-label="Next page"
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-400 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white disabled:cursor-not-allowed disabled:opacity-25"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/3 text-zinc-400 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white disabled:cursor-not-allowed disabled:opacity-25"
         >
           <ChevronRight size={17} />
         </button>

@@ -20,7 +20,7 @@ const AdsToolbar = ({ totalAds, loading, sort, setSort, onOpenFilters }) => {
         <button
           type="button"
           onClick={onOpenFilters}
-          className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs font-medium text-zinc-300 transition hover:border-violet-500/30 hover:bg-violet-500/[0.06] hover:text-white lg:hidden"
+          className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/4 px-3.5 py-2.5 text-xs font-medium text-zinc-300 transition hover:border-violet-500/30 hover:bg-violet-500/6 hover:text-white lg:hidden"
         >
           <SlidersHorizontal size={15} />
           Filters

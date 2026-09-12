@@ -478,7 +478,7 @@ const Ads = () => {
             className={`group flex max-w-[70vw] items-center gap-1 rounded-lg px-1.5 py-1 font-semibold transition ${
               categoryMenuOpen
                 ? "bg-violet-500/10 text-violet-300"
-                : "text-zinc-300 hover:bg-white/[0.04] hover:text-white"
+                : "text-zinc-300 hover:bg-white/4 hover:text-white"
             }`}
           >
             <span className="truncate">{breadcrumbCategory}</span>
@@ -504,7 +504,7 @@ const Ads = () => {
           )}
 
           {categoryMenuOpen && (
-            <div className="absolute left-0 top-[calc(100%+8px)] z-40 w-full max-w-[430px] overflow-hidden rounded-2xl border border-white/10 bg-[#111116]/98 p-2 shadow-2xl shadow-black/50 backdrop-blur-2xl">
+            <div className="absolute left-0 top-[calc(100%+8px)] z-40 w-full max-w-107.5 overflow-hidden rounded-2xl border border-white/10 bg-[#111116]/98 p-2 shadow-2xl shadow-black/50 backdrop-blur-2xl">
               <div className="px-3 pb-2 pt-2">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-violet-400">
                   Categories
@@ -546,7 +546,7 @@ const Ads = () => {
                         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                           isActive
                             ? "bg-violet-500/15 text-violet-300"
-                            : "bg-white/[0.04] text-zinc-500 group-hover:text-violet-300"
+                            : "bg-white/4 text-zinc-500 group-hover:text-violet-300"
                         }`}
                       >
                         <Icon size={16} />
@@ -638,7 +638,7 @@ const Ads = () => {
         />
 
         {error && !loading && (
-          <div className="mt-6 rounded-2xl border border-red-500/10 bg-red-500/[0.04] px-5 py-5 text-center">
+          <div className="mt-6 rounded-2xl border border-red-500/10 bg-red-500/4 px-5 py-5 text-center">
             <p className="text-sm text-red-300">{error}</p>
 
             <button
@@ -658,7 +658,7 @@ const Ads = () => {
             <AdsSkeleton count={PAGE_SIZE} />
           </div>
         ) : ads.length === 0 ? (
-          <div className="mt-6 rounded-3xl border border-white/[0.07] bg-white/[0.02] px-6 py-20 text-center">
+          <div className="mt-6 rounded-3xl border border-white/[0.07] bg-white/2 px-6 py-20 text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-500/10">
               <Search size={24} className="text-violet-400" />
             </div>
