@@ -1,15 +1,9 @@
 import { useEffect, useState } from "react";
-import {
-  ArrowLeft,
-  Check,
-  Coins,
-  CreditCard,
-  Loader2,
-  RefreshCw,
-} from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Check, Coins, CreditCard, Loader2, RefreshCw } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
+import SEO from "../components/SEO";
 
 const packages = [
   {
@@ -76,18 +70,30 @@ const Credits = () => {
   }, []);
 
   const loadRazorpay = () => {
+    if (window.Razorpay) {
+      return Promise.resolve(true);
+    }
+
     return new Promise((resolve) => {
-      if (window.Razorpay) {
-        resolve(true);
+      const existingScript = document.querySelector(
+        'script[src="https://checkout.razorpay.com/v1/checkout.js"]',
+      );
+
+      if (existingScript) {
+        existingScript.addEventListener("load", () => resolve(true), {
+          once: true,
+        });
+        existingScript.addEventListener("error", () => resolve(false), {
+          once: true,
+        });
         return;
       }
 
       const script = document.createElement("script");
-
       script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
 
       script.onload = () => resolve(true);
-
       script.onerror = () => resolve(false);
 
       document.body.appendChild(script);
@@ -208,8 +214,22 @@ const Credits = () => {
 
   return (
     <div className="min-h-screen bg-[#09090b] text-white">
-      <main className="mx-auto max-w-6xl px-6 py-10">
-        {/* Heading */}
+      <SEO
+        title="Buy Credits"
+        description="Purchase Adora credits securely and use them to promote your listings."
+        noIndex
+      />
+
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="mb-8 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-zinc-400 transition hover:bg-white/[0.06] hover:text-white"
+        >
+          <span aria-hidden="true">←</span>
+          Back
+        </button>
+
         <div className="text-center">
           <p className="text-sm font-medium uppercase tracking-[0.2em] text-zinc-500">
             Adora Wallet
@@ -225,7 +245,10 @@ const Credits = () => {
         </div>
 
         {/* Balance */}
-        <div className="mx-auto mt-8 max-w-md rounded-2xl border border-white/10 bg-[#111114] p-6">
+        <section
+          aria-label="Credit balance"
+          className="mx-auto mt-8 max-w-md rounded-2xl border border-white/10 bg-[#111114] p-5 shadow-xl shadow-black/10 sm:p-6"
+        >
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-zinc-500">Current balance</p>
@@ -236,7 +259,9 @@ const Credits = () => {
                 {loadingBalance ? (
                   <Loader2 size={24} className="animate-spin text-zinc-500" />
                 ) : (
-                  <span className="text-3xl font-bold">{balance}</span>
+                  <span className="text-3xl font-bold tabular-nums">
+                    {balance}
+                  </span>
                 )}
 
                 <span className="text-zinc-500">credits</span>
@@ -248,10 +273,13 @@ const Credits = () => {
               disabled={loadingBalance}
               className="rounded-lg border border-white/10 p-2.5 text-zinc-400 transition hover:bg-white/5 hover:text-white disabled:opacity-50"
             >
-              <RefreshCw size={17} />
+              <RefreshCw
+                size={17}
+                className={loadingBalance ? "animate-spin" : ""}
+              />
             </button>
           </div>
-        </div>
+        </section>
 
         {/* Messages */}
         {error && (
@@ -268,14 +296,17 @@ const Credits = () => {
         )}
 
         {/* Packages */}
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <section
+          aria-label="Credit packages"
+          className="mt-10 grid gap-4 sm:grid-cols-2 lg:gap-5 xl:grid-cols-4"
+        >
           {packages.map((pkg) => {
             const processing = processingPackage === pkg.key;
 
             return (
               <div
                 key={pkg.key}
-                className={`relative rounded-2xl border bg-[#111114] p-6 transition ${
+                className={`group relative flex h-full flex-col rounded-2xl border bg-[#111114] p-5 shadow-lg shadow-black/10 transition duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-[#141417] sm:p-6 ${
                   pkg.popular ? "border-white/30" : "border-white/10"
                 }`}
               >
@@ -303,7 +334,7 @@ const Credits = () => {
 
                 <div className="my-6 h-px bg-white/10" />
 
-                <div className="space-y-3 text-sm text-zinc-400">
+                <div className="flex-1 space-y-3 text-sm text-zinc-400">
                   <div className="flex items-center gap-2">
                     <Check size={15} />
                     Instant credit delivery
@@ -323,7 +354,7 @@ const Credits = () => {
                 <button
                   onClick={() => handleBuyCredits(pkg)}
                   disabled={processingPackage !== null}
-                  className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-white py-3 font-semibold text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-7 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white py-3 font-semibold text-black transition hover:bg-zinc-200 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {processing ? (
                     <>
@@ -340,13 +371,17 @@ const Credits = () => {
               </div>
             );
           })}
+        </section>
+
+        <div className="mx-auto mt-8 max-w-2xl rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-center text-xs leading-5 text-zinc-500">
+          Credits are non-transferable and are added to your account only after
+          successful server-side payment verification.
         </div>
 
         {/* Note */}
-        <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-5 text-zinc-600">
-          Payments are processed securely through Razorpay. Your credits are
-          added only after the payment is successfully verified by the Adora
-          server.
+        <p className="mx-auto mt-4 max-w-2xl text-center text-xs leading-5 text-zinc-600">
+          Payments are processed securely through Razorpay. Never share your
+          payment credentials or OTP with anyone.
         </p>
       </main>
     </div>

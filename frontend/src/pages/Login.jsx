@@ -111,7 +111,7 @@ const Login = () => {
               {/* Heading */}
               <h1 className="mt-6 text-5xl font-black leading-[1.05] tracking-tight xl:text-6xl">
                 Everything you need,
-                <span className="block bg-gradient-to-r from-violet-300 via-white to-indigo-300 bg-clip-text text-transparent">
+                <span className="block bg-linear-to-r from-violet-300 via-white to-indigo-300 bg-clip-text text-transparent">
                   all in one place.
                 </span>
               </h1>
@@ -208,7 +208,7 @@ const Login = () => {
                       Email address
                     </label>
 
-                    <div className="group flex items-center rounded-2xl border border-white/10 bg-black/20 px-4 transition focus-within:border-violet-400/50 focus-within:bg-white/[0.03] focus-within:ring-4 focus-within:ring-violet-500/5">
+                    <div className="group flex items-center rounded-2xl border border-white/10 bg-black/20 px-4 transition focus-within:border-violet-400/50 focus-within:bg-white/3 focus-within:ring-4 focus-within:ring-violet-500/5">
                       <Mail
                         size={18}
                         className="shrink-0 text-zinc-500 transition group-focus-within:text-violet-400"
@@ -246,7 +246,7 @@ const Login = () => {
                       </Link>
                     </div>
 
-                    <div className="group flex items-center rounded-2xl border border-white/10 bg-black/20 px-4 transition focus-within:border-violet-400/50 focus-within:bg-white/[0.03] focus-within:ring-4 focus-within:ring-violet-500/5">
+                    <div className="group flex items-center rounded-2xl border border-white/10 bg-black/20 px-4 transition focus-within:border-violet-400/50 focus-within:bg-white/3 focus-within:ring-4 focus-within:ring-violet-500/5">
                       <Lock
                         size={18}
                         className="shrink-0 text-zinc-500 transition group-focus-within:text-violet-400"
@@ -282,7 +282,7 @@ const Login = () => {
                   </div>
 
                   {/* Turnstile */}
-                  <div className="flex min-h-[65px] items-center justify-center overflow-hidden rounded-xl">
+                  <div className="flex min-h-16.25 items-center justify-center overflow-hidden rounded-xl">
                     {turnstileSiteKey ? (
                       <Turnstile
                         siteKey={turnstileSiteKey}
@@ -345,7 +345,7 @@ const Login = () => {
                 </div>
 
                 {/* Register */}
-                <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-center">
+                <div className="rounded-2xl border border-white/10 bg-white/2 p-4 text-center">
                   <p className="text-sm text-zinc-500">
                     Don't have an account?
                   </p>

@@ -205,24 +205,36 @@ export const updateAd = async (userId, adId, adData, files = []) => {
 
     // Contact
     if (contact !== undefined) {
-      ad.contact = contact;
+      ad.contact = {
+        ...(ad.contact || {}),
+        ...contact,
+      };
     }
 
     // Remove old images
     if (removeImages) {
-      let publicIds = [];
+      let imagesToRemove = [];
 
       try {
-        publicIds = JSON.parse(removeImages);
+        imagesToRemove =
+          typeof removeImages === "string"
+            ? JSON.parse(removeImages)
+            : removeImages;
       } catch {
         throw new Error("Invalid removeImages data");
       }
 
-      if (!Array.isArray(publicIds)) {
+      if (!Array.isArray(imagesToRemove)) {
         throw new Error("Invalid removeImages data");
       }
 
-      for (const publicId of publicIds) {
+      for (const item of imagesToRemove) {
+        const publicId = typeof item === "string" ? item : item?.publicId;
+
+        if (!publicId) {
+          continue;
+        }
+
         const existingImage = ad.images.find(
           (image) => image.publicId === publicId,
         );
@@ -254,6 +266,11 @@ export const updateAd = async (userId, adId, adData, files = []) => {
         newlyUploadedImages.push(image);
         ad.images.push(image);
       }
+    }
+
+    // Always keep at least one image
+    if (!ad.images.length) {
+      throw new Error("Ad must have at least one image");
     }
 
     await ad.save();
@@ -289,7 +306,11 @@ export const deleteAd = async (userId, adId) => {
     }
 
     // Delete all Cloudinary images
-    for (const image of ad.images) {
+    for (const image of ad.images || []) {
+      if (!image.publicId) {
+        continue;
+      }
+
       try {
         await deleteImage(image.publicId);
       } catch (error) {
@@ -300,6 +321,7 @@ export const deleteAd = async (userId, adId) => {
       }
     }
 
+    // Delete MongoDB document
     await Ad.findByIdAndDelete(adId);
 
     return {
@@ -318,6 +340,7 @@ export const getAllAds = async (query) => {
       country,
       state,
       city,
+      area,
 
       ethnicity,
       nationality,
@@ -347,7 +370,7 @@ export const getAllAds = async (query) => {
     };
 
     // Search
-    if (search?.trim()) {
+    if (typeof search === "string" && search.trim()) {
       const searchText = escapeRegex(search.trim());
 
       const searchRegex = {
@@ -359,7 +382,7 @@ export const getAllAds = async (query) => {
     }
 
     // Category
-    if (category?.trim()) {
+    if (typeof category === "string" && category.trim()) {
       const categoryRegex = escapeRegex(category.trim());
 
       matchStage.category = {
@@ -369,7 +392,7 @@ export const getAllAds = async (query) => {
     }
 
     // Location
-    if (country?.trim()) {
+    if (typeof country === "string" && country.trim()) {
       const countryRegex = escapeRegex(country.trim());
 
       matchStage["location.country"] = {
@@ -378,7 +401,7 @@ export const getAllAds = async (query) => {
       };
     }
 
-    if (state?.trim()) {
+    if (typeof state === "string" && state.trim()) {
       const stateRegex = escapeRegex(state.trim());
 
       matchStage["location.state"] = {
@@ -387,7 +410,7 @@ export const getAllAds = async (query) => {
       };
     }
 
-    if (city?.trim()) {
+    if (typeof city === "string" && city.trim()) {
       const cityRegex = escapeRegex(city.trim());
 
       matchStage["location.city"] = {
@@ -396,32 +419,42 @@ export const getAllAds = async (query) => {
       };
     }
 
+    // Area
+    if (typeof area === "string" && area.trim()) {
+      const areaRegex = escapeRegex(area.trim());
+
+      matchStage["location.area"] = {
+        $regex: areaRegex,
+        $options: "i",
+      };
+    }
+
     // Profile filters
-    if (ethnicity?.trim()) {
+    if (typeof ethnicity === "string" && ethnicity.trim()) {
       matchStage["profile.ethnicity"] = ethnicity.trim();
     }
 
-    if (nationality?.trim()) {
+    if (typeof nationality === "string" && nationality.trim()) {
       matchStage["profile.nationality"] = nationality.trim();
     }
 
-    if (breast?.trim()) {
+    if (typeof breast === "string" && breast.trim()) {
       matchStage["profile.breast"] = breast.trim();
     }
 
-    if (hair?.trim()) {
+    if (typeof hair === "string" && hair.trim()) {
       matchStage["profile.hair"] = hair.trim();
     }
 
-    if (bodyType?.trim()) {
+    if (typeof bodyType === "string" && bodyType.trim()) {
       matchStage["profile.bodyType"] = bodyType.trim();
     }
 
-    if (appearance?.trim()) {
+    if (typeof appearance === "string" && appearance.trim()) {
       matchStage["profile.appearance"] = appearance.trim();
     }
 
-    if (profileType?.trim()) {
+    if (typeof profileType === "string" && profileType.trim()) {
       matchStage["profile.profileType"] = profileType.trim();
     }
 

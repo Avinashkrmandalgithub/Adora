@@ -176,8 +176,7 @@ const adSchema = new mongoose.Schema(
         },
       ],
       validate: {
-        validator: (images) =>
-          images.length >= 1 && images.length <= 5,
+        validator: (images) => images.length >= 1 && images.length <= 5,
         message: "Ad must have between 1 and 5 images",
       },
     },
@@ -230,7 +229,7 @@ const adSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Main listing queries
@@ -249,16 +248,12 @@ adSchema.index({
 });
 
 // At least one contact method is required
-adSchema.pre("validate", function (next) {
+adSchema.pre("validate", function () {
   const { phone, whatsapp, telegram, arattai } = this.contact || {};
 
   if (!phone && !whatsapp && !telegram && !arattai) {
-    return next(
-      new Error("At least one contact method is required")
-    );
+    throw new Error("At least one contact method is required");
   }
-
-  next();
 });
 
 const Ad = mongoose.model("Ad", adSchema);

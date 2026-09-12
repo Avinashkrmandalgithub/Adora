@@ -8,6 +8,7 @@ import {
   indianLocations,
 } from "../data/categoriesData.js";
 
+import SEO from "../components/SEO";
 import { slugify } from "../utils/slugify";
 import SearchModal from "../components/SearchModal";
 import Footer from "../components/Footer";
@@ -144,11 +145,15 @@ const Home = () => {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#09090b] text-white">
+      <SEO
+        title="Classified Ads & Local Listings Across India"
+        description="Find and browse classified ads, local listings, services, jobs, property, vehicles and more across India on Adora."
+      />
       {/* =========================================================
           HERO
       ========================================================= */}
 
-      <section className="relative isolate flex min-h-155 items-center overflow-hidden border-b border-white/10 sm:min-h-170 lg:min-h-[72vh]">
+      <section className="relative isolate flex min-h-[620px] items-center overflow-hidden border-b border-white/10 sm:min-h-[680px] lg:min-h-[72vh]">
         <div
           className="absolute inset-0 -z-30 bg-cover bg-position-[center_right] sm:bg-center"
           style={{
@@ -163,13 +168,13 @@ const Home = () => {
 
         <div className="absolute left-1/2 top-1/2 -z-10 h-75 w-75 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-600/15 blur-[110px] sm:h-100 sm:w-100 sm:blur-[140px]" />
 
-        <div className="mx-auto w-full max-w-7xl px-5 py-24 sm:px-8 sm:py-28 lg:px-12 lg:py-24">
+        <div className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 sm:py-24 lg:px-12 lg:py-20">
           <div className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-violet-400 sm:text-xs">
               Adora India
             </p>
 
-            <h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-tight sm:mt-5 sm:text-6xl lg:text-7xl">
+            <h1 className="mt-4 max-w-3xl text-4xl font-black leading-[1.04] tracking-tight sm:mt-5 sm:text-6xl lg:text-7xl">
               Discover what's
               <span className="block bg-linear-to-r from-violet-400 via-fuchsia-300 to-white bg-clip-text text-transparent">
                 around you.
@@ -177,8 +182,8 @@ const Home = () => {
             </h1>
 
             <p className="mx-auto mt-5 max-w-xl text-sm leading-6 text-zinc-300 sm:mt-6 sm:text-base sm:leading-7 lg:mx-0 lg:text-lg">
-              Explore local listings, services and opportunities across cities
-              in India.
+              Explore local listings and discover what is available around you
+              across India.
             </p>
 
             <button
@@ -224,8 +229,8 @@ const Home = () => {
           CATEGORY CARDS
       ========================================================= */}
 
-      <section className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
-        <div className="mx-auto mb-10 max-w-3xl text-center sm:mb-12">
+      <section className="mx-auto w-full max-w-7xl px-5 py-14 sm:px-8 sm:py-18 lg:px-12">
+        <div className="mx-auto mb-8 max-w-3xl text-center sm:mb-10">
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-violet-400">
             Explore
           </p>
@@ -240,7 +245,7 @@ const Home = () => {
           </p>
         </div>
 
-        <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {allCategories.map((cat) => {
             const Icon = cat.icon;
 
@@ -269,8 +274,8 @@ const Home = () => {
                     </div>
                   </div>
 
-                  <div className="p-5 sm:p-6">
-                    <p className="line-clamp-4 text-sm leading-6 text-zinc-400">
+                  <div className="p-4 sm:p-5">
+                    <p className="line-clamp-3 text-sm leading-6 text-zinc-400">
                       {cat.description}
                     </p>
                   </div>
@@ -336,7 +341,7 @@ const Home = () => {
           CATEGORY + CITY
       ========================================================= */}
 
-      <section className="bg-[#0d0d11] py-14 sm:py-16">
+      <section className="bg-[#0d0d11] py-12 sm:py-14">
         <div className="mx-auto w-full max-w-5xl space-y-6 px-5 sm:space-y-8 sm:px-6 lg:px-8">
           {allCategories.map((cat) => {
             const Icon = cat.icon;
@@ -402,7 +407,7 @@ const Home = () => {
           CTA
       ========================================================= */}
 
-      <section className="border-t border-white/10 bg-[#09090b] py-16 sm:py-20">
+      <section className="border-t border-white/10 bg-[#09090b] py-14 sm:py-16">
         <div className="mx-auto flex w-full max-w-4xl flex-col items-center px-5 text-center sm:px-6">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-violet-400/20 bg-violet-500/10">
             <Search size={24} className="text-violet-400" />

@@ -24,8 +24,8 @@ const AdGallery = ({ images = [], title = "", promotion }) => {
 
   return (
     <div>
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03]">
-        <div className="aspect-[4/3]">
+      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/3">
+        <div className="aspect-4/3">
           {currentImage ? (
             <img
               src={currentImage}

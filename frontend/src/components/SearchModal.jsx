@@ -6,7 +6,6 @@ import {
   Search,
   SlidersHorizontal,
   X,
-  Plus,
   Minus,
   UserRound,
   Flag,
@@ -16,10 +15,6 @@ import {
   UsersRound,
   MapPinned,
 } from "lucide-react";
-
-/* =========================================================
-   FILTER CONFIG
-========================================================= */
 
 const FILTER_CONFIG = {
   profileType: {
@@ -57,7 +52,7 @@ const FILTER_CONFIG = {
     options: ["Available Now", "Appointment", "Online", "In Person"],
   },
 
-  availableFor: {
+  attentionTo: {
     label: "Available For",
     description: "Choose availability",
     icon: UsersRound,
@@ -89,17 +84,9 @@ const SearchModal = ({
     return null;
   }
 
-  /* =========================================================
-     TOGGLE FILTER
-  ========================================================= */
-
   const toggleFilter = (filterName) => {
     setOpenFilter((current) => (current === filterName ? null : filterName));
   };
-
-  /* =========================================================
-     RENDER FILTER
-  ========================================================= */
 
   const renderFilter = (key) => {
     const config = FILTER_CONFIG[key];
@@ -113,27 +100,21 @@ const SearchModal = ({
 
     return (
       <div key={key} className="border-b border-white/10 last:border-b-0">
-        {/* Filter Header */}
-
         <button
           type="button"
           onClick={() => toggleFilter(key)}
           className="group flex w-full items-center justify-between py-4 text-left"
         >
           <div className="flex items-center gap-3">
-            {/* Icon */}
-
             <div
               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
                 isOpen
                   ? "bg-violet-500/15 text-violet-400"
-                  : "bg-white/[0.04] text-zinc-500 group-hover:bg-violet-500/10 group-hover:text-violet-400"
+                  : "bg-white/4 text-zinc-500 group-hover:bg-violet-500/10 group-hover:text-violet-400"
               }`}
             >
               <Icon size={17} />
             </div>
-
-            {/* Text */}
 
             <div>
               <p className="text-sm font-medium text-zinc-200">
@@ -146,8 +127,6 @@ const SearchModal = ({
             </div>
           </div>
 
-          {/* Arrow */}
-
           {isOpen ? (
             <Minus size={18} className="text-violet-400" />
           ) : (
@@ -157,8 +136,6 @@ const SearchModal = ({
             />
           )}
         </button>
-
-        {/* Options */}
 
         {isOpen && (
           <div className="flex flex-wrap gap-2 pb-5 pl-12">
@@ -173,7 +150,7 @@ const SearchModal = ({
                   className={`rounded-full border px-4 py-2 text-xs font-medium transition ${
                     selected
                       ? "border-violet-400 bg-violet-500/15 text-violet-300 shadow-lg shadow-violet-500/10"
-                      : "border-white/10 bg-white/[0.03] text-zinc-400 hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-white"
+                      : "border-white/10 bg-white/3 text-zinc-400 hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-white"
                   }`}
                 >
                   {option}
@@ -188,17 +165,13 @@ const SearchModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 px-4 py-6 backdrop-blur-md"
+      className="fixed inset-0 z-100 flex items-center justify-center bg-black/75 px-4 py-6 backdrop-blur-md"
       onMouseDown={onClose}
     >
       <div
         className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#111114] shadow-2xl shadow-black/50"
-        onMouseDown={(e) => e.stopPropagation()}
+        onMouseDown={(event) => event.stopPropagation()}
       >
-        {/* =================================================
-            HEADER
-        ================================================= */}
-
         <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10 text-violet-400">
@@ -218,27 +191,16 @@ const SearchModal = ({
             type="button"
             onClick={onClose}
             className="rounded-xl p-2 text-zinc-500 transition hover:bg-white/5 hover:text-white"
+            aria-label="Close search"
           >
             <X size={20} />
           </button>
         </div>
 
-        {/* =================================================
-            FORM
-        ================================================= */}
-
         <form onSubmit={onSearch} className="flex min-h-0 flex-1 flex-col">
-          {/* Scrollable content */}
-
           <div className="min-h-0 flex-1 overflow-y-auto">
             <div className="space-y-5 p-5 sm:p-6">
-              {/* =================================================
-                  CATEGORY + KEYWORD
-              ================================================= */}
-
               <div className="grid gap-4 sm:grid-cols-2">
-                {/* Category */}
-
                 <div>
                   <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
                     Category
@@ -247,7 +209,9 @@ const SearchModal = ({
                   <div className="relative">
                     <select
                       value={filters.category}
-                      onChange={(e) => updateFilter("category", e.target.value)}
+                      onChange={(event) =>
+                        updateFilter("category", event.target.value)
+                      }
                       className="w-full appearance-none rounded-xl border border-white/10 bg-[#18181c] px-4 py-3 text-sm text-white outline-none transition focus:border-violet-400/40"
                     >
                       <option value="">All categories</option>
@@ -266,8 +230,6 @@ const SearchModal = ({
                   </div>
                 </div>
 
-                {/* Keyword */}
-
                 <div>
                   <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
                     Keyword
@@ -282,7 +244,9 @@ const SearchModal = ({
                     <input
                       type="text"
                       value={filters.keyword}
-                      onChange={(e) => updateFilter("keyword", e.target.value)}
+                      onChange={(event) =>
+                        updateFilter("keyword", event.target.value)
+                      }
                       placeholder="Search here..."
                       className="w-full rounded-xl border border-white/10 bg-[#18181c] py-3 pl-11 pr-4 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-violet-400/40"
                     />
@@ -290,13 +254,7 @@ const SearchModal = ({
                 </div>
               </div>
 
-              {/* =================================================
-                  STATE + CITY
-              ================================================= */}
-
               <div className="grid gap-4 sm:grid-cols-2">
-                {/* State */}
-
                 <div>
                   <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
                     State
@@ -305,7 +263,9 @@ const SearchModal = ({
                   <div className="relative">
                     <select
                       value={filters.state}
-                      onChange={(e) => updateFilter("state", e.target.value)}
+                      onChange={(event) =>
+                        updateFilter("state", event.target.value)
+                      }
                       className="w-full appearance-none rounded-xl border border-white/10 bg-[#18181c] px-4 py-3 text-sm text-white outline-none focus:border-violet-400/40"
                     >
                       <option value="">All states</option>
@@ -324,8 +284,6 @@ const SearchModal = ({
                   </div>
                 </div>
 
-                {/* City */}
-
                 <div>
                   <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
                     City
@@ -334,7 +292,9 @@ const SearchModal = ({
                   <div className="relative">
                     <select
                       value={filters.city}
-                      onChange={(e) => updateFilter("city", e.target.value)}
+                      onChange={(event) =>
+                        updateFilter("city", event.target.value)
+                      }
                       className="w-full appearance-none rounded-xl border border-white/10 bg-[#18181c] px-4 py-3 text-sm text-white outline-none focus:border-violet-400/40"
                     >
                       <option value="">All cities</option>
@@ -354,10 +314,6 @@ const SearchModal = ({
                 </div>
               </div>
 
-              {/* =================================================
-                  AREA
-              ================================================= */}
-
               <div>
                 <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
                   Area
@@ -366,19 +322,13 @@ const SearchModal = ({
                 <input
                   type="text"
                   value={filters.area}
-                  onChange={(e) => updateFilter("area", e.target.value)}
+                  onChange={(event) => updateFilter("area", event.target.value)}
                   placeholder="Enter area or locality..."
                   className="w-full rounded-xl border border-white/10 bg-[#18181c] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-violet-400/40"
                 />
               </div>
 
-              {/* =================================================
-                  FILTERS
-              ================================================= */}
-
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02]">
-                {/* Filters Header */}
-
+              <div className="rounded-2xl border border-white/10 bg-white/2">
                 <div className="flex items-center gap-3 border-b border-white/10 px-4 py-4">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/10">
                     <SlidersHorizontal size={17} className="text-violet-400" />
@@ -391,30 +341,18 @@ const SearchModal = ({
                   </div>
                 </div>
 
-                {/* Filter List */}
-
                 <div className="px-4">
                   {renderFilter("profileType")}
-
                   {renderFilter("nationality")}
-
                   {renderFilter("appearance")}
-
                   {renderFilter("hair")}
-
                   {renderFilter("services")}
-
-                  {renderFilter("availableFor")}
-
+                  {renderFilter("attentionTo")}
                   {renderFilter("placeOfService")}
                 </div>
               </div>
             </div>
           </div>
-
-          {/* =================================================
-              BOTTOM ACTION BAR
-          ================================================= */}
 
           <div className="flex shrink-0 items-center justify-between border-t border-white/10 bg-[#0d0d10] px-5 py-4 sm:px-6">
             <button

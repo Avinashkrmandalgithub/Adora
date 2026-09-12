@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /profile
+Disallow: /my-ads
+Disallow: /credits
+Disallow: /create-ad
+Disallow: /edit-ad/
+Disallow: /promote-ad/
+
+Sitemap: https://localhost:5173/sitemap.xml

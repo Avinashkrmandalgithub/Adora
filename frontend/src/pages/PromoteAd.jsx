@@ -218,7 +218,7 @@ const PromoteAd = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#111114] px-6 py-5 md:min-w-[190px]">
+          <div className="rounded-2xl border border-white/10 bg-[#111114] px-6 py-5 md:min-w-47.5">
             <p className="text-sm text-zinc-500">Available credits</p>
 
             <div className="mt-2 flex items-center gap-2">

@@ -2,20 +2,20 @@ import { useEffect, useMemo, useState } from "react";
 
 import {
   ArrowLeft,
+  Building2,
+  BriefcaseBusiness,
+  Check,
   Heart,
   MapPin,
   Share2,
   ShieldAlert,
   UserRound,
-  BriefcaseBusiness,
-  Building2,
-  Copy,
-  Check,
 } from "lucide-react";
 
 import { useNavigate, useParams } from "react-router-dom";
 
-import api from "../services/api";
+import { getAdById } from "../services/ad.service";
+import { slugify } from "../utils/slugify";
 
 import AdGallery from "../components/AdGallery";
 import AdHeader from "../components/AdHeader";
@@ -32,13 +32,11 @@ const AdDetails = () => {
   const [ad, setAd] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
   const [copied, setCopied] = useState(false);
 
-  /* =========================================================
-     FETCH AD
-  ========================================================= */
-
+  /*
+   * FETCH AD
+   */
   useEffect(() => {
     let cancelled = false;
 
@@ -47,7 +45,7 @@ const AdDetails = () => {
         setLoading(true);
         setError("");
 
-        const response = await api.get(`/ads/${id}`);
+        const response = await getAdById(id);
 
         if (!cancelled) {
           setAd(response.data?.data || null);
@@ -67,19 +65,25 @@ const AdDetails = () => {
       }
     };
 
-    fetchAd();
+    if (id) {
+      fetchAd();
+    } else {
+      setLoading(false);
+      setError("Invalid listing.");
+    }
 
     return () => {
       cancelled = true;
     };
   }, [id]);
 
-  /* =========================================================
-     PROMOTION
-  ========================================================= */
-
+  /*
+   * PROMOTION
+   */
   const isPromotionActive = (expiresAt) => {
-    if (!expiresAt) return false;
+    if (!expiresAt) {
+      return false;
+    }
 
     return new Date(expiresAt).getTime() > Date.now();
   };
@@ -87,7 +91,9 @@ const AdDetails = () => {
   const promotion = useMemo(() => {
     const data = ad?.promotion;
 
-    if (!data) return null;
+    if (!data) {
+      return null;
+    }
 
     if (data.isSuperTop && isPromotionActive(data.superTopExpiresAt)) {
       return "SUPER TOP";
@@ -104,12 +110,13 @@ const AdDetails = () => {
     return null;
   }, [ad]);
 
-  /* =========================================================
-     ATTRIBUTES
-  ========================================================= */
-
+  /*
+   * ATTRIBUTES
+   */
   const attributes = useMemo(() => {
-    if (!ad) return [];
+    if (!ad) {
+      return [];
+    }
 
     return [
       {
@@ -131,12 +138,13 @@ const AdDetails = () => {
     ].filter((item) => item.value);
   }, [ad]);
 
-  /* =========================================================
-     POSTED DATE
-  ========================================================= */
-
+  /*
+   * POSTED DATE
+   */
   const postedDate = useMemo(() => {
-    if (!ad?.createdAt) return "—";
+    if (!ad?.createdAt) {
+      return "—";
+    }
 
     const date = new Date(ad.createdAt);
 
@@ -151,10 +159,9 @@ const AdDetails = () => {
     });
   }, [ad]);
 
-  /* =========================================================
-     SHARE
-  ========================================================= */
-
+  /*
+   * SHARE
+   */
   const handleShare = async () => {
     const url = window.location.href;
 
@@ -162,70 +169,78 @@ const AdDetails = () => {
       if (navigator.share) {
         await navigator.share({
           title: ad?.title || "Listing",
-          text: `Check out this listing on Adora`,
+          text: "Check out this listing on Adora",
           url,
         });
 
         return;
       }
 
-      await navigator.clipboard.writeText(url);
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(url);
 
-      setCopied(true);
+        setCopied(true);
 
-      setTimeout(() => {
-        setCopied(false);
-      }, 2000);
+        setTimeout(() => {
+          setCopied(false);
+        }, 2000);
+
+        return;
+      }
+
+      window.prompt("Copy this listing URL:", url);
     } catch (err) {
+      if (err?.name === "AbortError") {
+        return;
+      }
+
       console.error("Share failed:", err);
     }
   };
 
-  /* =========================================================
-     REPORT
-  ========================================================= */
-
+  /*
+   * REPORT
+   */
   const handleReport = () => {
-    // Replace this with your report modal/API later.
-    navigate(`/report/${ad?.id || id}`);
+    if (!id) {
+      return;
+    }
+
+    navigate(`/report/${id}`);
   };
 
-  /* =========================================================
-     CATEGORY NAVIGATION
-  ========================================================= */
-
+  /*
+   * CATEGORY NAVIGATION
+   */
   const handleCategoryClick = () => {
-    if (!ad?.category) return;
+    if (!ad?.category) {
+      return;
+    }
 
-    const categorySlug = ad.category.toLowerCase().trim().replace(/\s+/g, "-");
-
-    navigate(`/category/${categorySlug}`);
+    navigate(`/category/${slugify(ad.category)}`);
   };
 
-  /* =========================================================
-     LOCATION NAVIGATION
-  ========================================================= */
-
+  /*
+   * LOCATION NAVIGATION
+   */
   const handleCityClick = () => {
-    if (!ad?.location?.city) return;
+    if (!ad?.location?.city) {
+      return;
+    }
 
-    const citySlug = ad.location.city.toLowerCase().trim().replace(/\s+/g, "-");
-
-    navigate(`/city/${citySlug}`);
+    navigate(`/ads?city=${encodeURIComponent(ad.location.city)}`);
   };
 
-  /* =========================================================
-     LOADING
-  ========================================================= */
-
+  /*
+   * LOADING
+   */
   if (loading) {
     return <AdDetailsSkeleton />;
   }
 
-  /* =========================================================
-     ERROR
-  ========================================================= */
-
+  /*
+   * ERROR
+   */
   if (error || !ad) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#0b0b0f] px-4 text-white">
@@ -256,32 +271,30 @@ const AdDetails = () => {
     );
   }
 
-  /* =========================================================
-     SAFE DATA FALLBACKS
-  ========================================================= */
-
-  const services = Array.isArray(ad.services) ? ad.services : [];
+  /*
+   * SAFE DATA FALLBACKS
+   */
+  const services = Array.isArray(ad.services)
+    ? ad.services.filter(Boolean)
+    : [];
 
   const attentionTo = Array.isArray(ad.attentionTo)
-    ? ad.attentionTo
+    ? ad.attentionTo.filter(Boolean)
     : ad.attentionTo
       ? [ad.attentionTo]
       : [];
 
   const placeOfService = Array.isArray(ad.placeOfService)
-    ? ad.placeOfService
+    ? ad.placeOfService.filter(Boolean)
     : ad.placeOfService
       ? [ad.placeOfService]
       : [];
 
-  const tags = Array.isArray(ad.tags) ? ad.tags : [];
+  const tags = Array.isArray(ad.tags) ? ad.tags.filter(Boolean) : [];
 
   return (
     <div className="min-h-screen bg-[#0b0b0f] text-white">
-      {/* =====================================================
-          TOP NAVIGATION
-      ===================================================== */}
-
+      {/* TOP NAVIGATION */}
       <div className="border-b border-white/10 bg-[#0b0b0f]">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
           <button
@@ -313,15 +326,9 @@ const AdDetails = () => {
         </div>
       </div>
 
-      {/* =====================================================
-          MAIN
-      ===================================================== */}
-
+      {/* MAIN */}
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-10">
-        {/* ===================================================
-            BREADCRUMB
-        =================================================== */}
-
+        {/* BREADCRUMB */}
         <div className="mb-6 flex flex-wrap items-center gap-2 text-xs text-white/40">
           <button
             type="button"
@@ -356,17 +363,15 @@ const AdDetails = () => {
           )}
         </div>
 
-        {/* ===================================================
-            POSTED INFO
-        =================================================== */}
-
+        {/* POSTED INFO */}
         <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-white/40">
           <span>Posted on {postedDate}</span>
 
-          {ad.id && (
+          {ad._id && (
             <>
               <span>•</span>
-              <span>Ad ID: {ad.id}</span>
+
+              <span>Ad ID: {ad._id}</span>
             </>
           )}
 
@@ -381,12 +386,9 @@ const AdDetails = () => {
           )}
         </div>
 
-        {/* ===================================================
-            HERO / GALLERY + DETAILS
-        =================================================== */}
-
+        {/* HERO */}
         <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-          {/* Gallery */}
+          {/* GALLERY */}
           <div className="min-w-0">
             <AdGallery
               images={ad.images || []}
@@ -395,7 +397,7 @@ const AdDetails = () => {
             />
           </div>
 
-          {/* Details */}
+          {/* DETAILS */}
           <div className="flex min-w-0 flex-col gap-5">
             <AdHeader ad={ad} />
 
@@ -407,10 +409,7 @@ const AdDetails = () => {
           </div>
         </div>
 
-        {/* ===================================================
-            ABOUT / DESCRIPTION
-        =================================================== */}
-
+        {/* ABOUT LISTING */}
         <section className="mt-12 border-t border-white/10 pt-10">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10">
@@ -427,13 +426,12 @@ const AdDetails = () => {
             </p>
           </div>
 
-          {/* Tags */}
           {tags.length > 0 && (
             <div className="mt-6 flex flex-wrap gap-2">
               {tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-lg border border-white/10 bg-white/3 px-3 py-2 text-xs text-white/60"
+                  className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/60"
                 >
                   {tag}
                 </span>
@@ -442,15 +440,12 @@ const AdDetails = () => {
           )}
         </section>
 
-        {/* ===================================================
-            SERVICES
-        =================================================== */}
-
+        {/* SERVICES */}
         {services.length > 0 && (
           <section className="mt-10 border-t border-white/10 pt-10">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10">
-                <Heart size={20} className="text-violet-400" />
+                <BriefcaseBusiness size={20} className="text-violet-400" />
               </div>
 
               <div>
@@ -466,7 +461,7 @@ const AdDetails = () => {
               {services.map((service) => (
                 <span
                   key={service}
-                  className="rounded-xl border border-white/10 bg-white/3 px-4 py-2.5 text-sm text-white/65"
+                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white/65"
                 >
                   {service}
                 </span>
@@ -475,10 +470,7 @@ const AdDetails = () => {
           </section>
         )}
 
-        {/* ===================================================
-            AVAILABLE FOR
-        =================================================== */}
-
+        {/* ATTENTION TO */}
         {attentionTo.length > 0 && (
           <section className="mt-10 border-t border-white/10 pt-10">
             <div className="flex items-center gap-3">
@@ -493,7 +485,7 @@ const AdDetails = () => {
               {attentionTo.map((item) => (
                 <span
                   key={item}
-                  className="rounded-xl border border-white/10 bg-white/3 px-4 py-2.5 text-sm text-white/65"
+                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white/65"
                 >
                   {item}
                 </span>
@@ -502,10 +494,7 @@ const AdDetails = () => {
           </section>
         )}
 
-        {/* ===================================================
-            PLACE OF SERVICE
-        =================================================== */}
-
+        {/* PLACE OF SERVICE */}
         {placeOfService.length > 0 && (
           <section className="mt-10 border-t border-white/10 pt-10">
             <div className="flex items-center gap-3">
@@ -520,7 +509,7 @@ const AdDetails = () => {
               {placeOfService.map((item) => (
                 <span
                   key={item}
-                  className="rounded-xl border border-white/10 bg-white/3 px-4 py-2.5 text-sm text-white/65"
+                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white/65"
                 >
                   {item}
                 </span>
@@ -529,10 +518,7 @@ const AdDetails = () => {
           </section>
         )}
 
-        {/* ===================================================
-            LOCATION
-        =================================================== */}
-
+        {/* LOCATION */}
         {ad.location && (
           <section className="mt-10 border-t border-white/10 pt-10">
             <div className="flex items-center gap-3">
@@ -550,7 +536,7 @@ const AdDetails = () => {
             <button
               type="button"
               onClick={handleCityClick}
-              className="mt-6 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/3 px-5 py-4 text-left transition hover:border-violet-400/30 hover:bg-violet-500/5"
+              className="mt-6 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-left transition hover:border-violet-400/30 hover:bg-violet-500/5"
             >
               <MapPin size={18} className="text-violet-400" />
 
@@ -569,10 +555,7 @@ const AdDetails = () => {
           </section>
         )}
 
-        {/* ===================================================
-            CONTACT
-        =================================================== */}
-
+        {/* CONTACT */}
         <section className="mt-10 border-t border-white/10 pt-10">
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="text-2xl font-bold">Contact advertiser</h2>
@@ -582,15 +565,12 @@ const AdDetails = () => {
             </p>
 
             <div className="mt-7">
-              <AdContact contact={ad.contact || {}} />
+              <AdContact contact={ad.contact || {}} adTitle={ad.title} />
             </div>
           </div>
         </section>
 
-        {/* ===================================================
-            SHARE + REPORT
-        =================================================== */}
-
+        {/* SHARE + REPORT */}
         <section className="mt-10 border-t border-white/10 pt-8">
           <div className="flex flex-col items-center justify-between gap-5 sm:flex-row">
             <button
@@ -614,10 +594,7 @@ const AdDetails = () => {
           </div>
         </section>
 
-        {/* ===================================================
-            RELATED CATEGORY
-        =================================================== */}
-
+        {/* RELATED CATEGORY */}
         {ad.category && (
           <section className="mt-10 py-6 text-center">
             <p className="text-sm text-white/45">Browse more listings in</p>
@@ -628,6 +605,7 @@ const AdDetails = () => {
               className="mt-2 inline-flex items-center gap-2 text-lg font-bold text-violet-300 transition hover:text-violet-200"
             >
               {ad.category}
+
               <ArrowLeft size={18} className="rotate-180" />
             </button>
 
@@ -643,11 +621,8 @@ const AdDetails = () => {
           </section>
         )}
 
-        {/* ===================================================
-            OFFICIAL REPORTING CHANNELS
-        =================================================== */}
-
-        <section className="mt-10 rounded-2xl border border-red-400/30 bg-red-500/3 p-6">
+        {/* OFFICIAL REPORTING CHANNELS */}
+        <section className="mt-10 rounded-2xl border border-red-400/30 bg-red-500/5 p-6">
           <div className="flex items-start gap-4">
             <ShieldAlert size={22} className="mt-0.5 shrink-0 text-red-400" />
 
@@ -675,11 +650,8 @@ const AdDetails = () => {
           </div>
         </section>
 
-        {/* ===================================================
-            SAFETY TIPS
-        =================================================== */}
-
-        <section className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-white/4">
+        {/* SAFETY TIPS */}
+        <section className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-white/5">
           <div className="border-b border-white/10 bg-violet-500/10 px-6 py-4">
             <div className="flex items-center gap-3">
               <ShieldAlert size={20} className="text-violet-300" />
@@ -714,10 +686,7 @@ const AdDetails = () => {
           </div>
         </section>
 
-        {/* ===================================================
-            PLATFORM DISCLAIMER
-        =================================================== */}
-
+        {/* PLATFORM DISCLAIMER */}
         <section className="mt-10 border-t border-white/10 pt-8">
           <div className="max-w-5xl text-sm leading-7 text-white/40">
             <h2 className="font-bold text-white/70">About listings on Adora</h2>
@@ -740,29 +709,9 @@ const AdDetails = () => {
             </p>
           </div>
         </section>
-
-        {/* ===================================================
-            POSTED INFO
-        =================================================== */}
-
-        <div className="mt-10 border-t border-white/10 pt-5">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-white/25">
-            <span>Posted on {postedDate}</span>
-
-            {ad.id && (
-              <>
-                <span>•</span>
-                <span>Listing ID: {ad.id}</span>
-              </>
-            )}
-          </div>
-        </div>
       </main>
 
-      {/* =====================================================
-          FOOTER
-      ===================================================== */}
-
+      {/* FOOTER */}
       <Footer />
     </div>
   );

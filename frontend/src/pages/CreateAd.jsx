@@ -7,7 +7,8 @@ import ImageUploader from "../components/create-ad/ImageUploader";
 
 import { categories, profileFields, workTypes } from "../data/adOptions";
 import { createAd } from "../services/ad.service";
-import api from "../services/api";
+import { searchLocations } from "../services/location.service";
+import Footer from "../components/Footer";
 
 const initialForm = {
   title: "",
@@ -43,7 +44,6 @@ const CreateAd = () => {
   const navigate = useNavigate();
 
   const [form, setForm] = useState(initialForm);
-
   const [images, setImages] = useState([]);
 
   const [locationSuggestions, setLocationSuggestions] = useState([]);
@@ -53,7 +53,7 @@ const CreateAd = () => {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const query = form.city.trim();
+    const query = typeof form.city === "string" ? form.city.trim() : "";
 
     if (query.length < 2) {
       setLocationSuggestions([]);
@@ -65,11 +65,7 @@ const CreateAd = () => {
       try {
         setLocationLoading(true);
 
-        const response = await api.get("/locations/search", {
-          params: {
-            q: query,
-          },
-        });
+        const response = await searchLocations(query);
 
         setLocationSuggestions(response.data?.data || []);
       } catch (error) {
@@ -93,6 +89,11 @@ const CreateAd = () => {
   };
 
   const handleLocationInput = (value) => {
+    if (typeof value === "object" && value !== null) {
+      handleLocationSelect(value);
+      return;
+    }
+
     setForm((previous) => ({
       ...previous,
       city: value,
@@ -331,8 +332,6 @@ const CreateAd = () => {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* BASIC INFORMATION */}
-
           <section className="rounded-2xl border border-white/10 bg-[#111114] p-5 sm:p-6">
             <h2 className="text-lg font-semibold">Basic information</h2>
 
@@ -406,8 +405,6 @@ const CreateAd = () => {
               </div>
             </div>
           </section>
-
-          {/* LOCATION */}
 
           <section className="rounded-2xl border border-white/10 bg-[#111114] p-5 sm:p-6">
             <div className="flex items-center gap-2">
@@ -486,8 +483,6 @@ const CreateAd = () => {
             </div>
           </section>
 
-          {/* PROFILE */}
-
           <section className="rounded-2xl border border-white/10 bg-[#111114] p-5 sm:p-6">
             <h2 className="text-lg font-semibold">Profile information</h2>
 
@@ -515,8 +510,6 @@ const CreateAd = () => {
               ))}
             </div>
           </section>
-
-          {/* SERVICES */}
 
           <section className="rounded-2xl border border-white/10 bg-[#111114] p-5 sm:p-6">
             <h2 className="text-lg font-semibold">Listing details</h2>
@@ -576,8 +569,6 @@ const CreateAd = () => {
             </div>
           </section>
 
-          {/* CONTACT */}
-
           <section className="rounded-2xl border border-white/10 bg-[#111114] p-5 sm:p-6">
             <h2 className="text-lg font-semibold">Contact</h2>
 
@@ -627,23 +618,17 @@ const CreateAd = () => {
             </div>
           </section>
 
-          {/* IMAGES */}
-
           <ImageUploader
             images={images}
             onAdd={handleImages}
             onRemove={removeImage}
           />
 
-          {/* ERROR */}
-
           {error && (
             <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
               {error}
             </div>
           )}
-
-          {/* SUBMIT */}
 
           <div className="flex justify-end">
             <button
@@ -666,6 +651,8 @@ const CreateAd = () => {
           </div>
         </form>
       </main>
+
+      <Footer />
     </div>
   );
 };

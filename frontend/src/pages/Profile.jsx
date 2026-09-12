@@ -58,7 +58,7 @@ const Profile = () => {
 
             <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-4">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-xl font-black text-white shadow-lg shadow-violet-500/20">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-violet-500 to-fuchsia-500 text-xl font-black text-white shadow-lg shadow-violet-500/20">
                   {initial}
                 </div>
 
@@ -74,13 +74,13 @@ const Profile = () => {
                     )}
                   </div>
 
-                  <p className="mt-1 max-w-[280px] truncate text-sm text-zinc-500 sm:max-w-none">
+                  <p className="mt-1 max-w-70 truncate text-sm text-zinc-500 sm:max-w-none">
                     {email}
                   </p>
                 </div>
               </div>
 
-              <div className="flex w-fit items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-zinc-400">
+              <div className="flex w-fit items-center gap-2 rounded-xl border border-white/10 bg-white/3 px-3 py-2 text-xs text-zinc-400">
                 <ShieldCheck size={15} className="text-emerald-400" />
                 Secure account
               </div>
@@ -144,7 +144,7 @@ const Profile = () => {
             <div className="grid gap-3 sm:grid-cols-3">
               <button
                 onClick={() => navigate("/my-ads")}
-                className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-left transition hover:border-white/20 hover:bg-white/[0.05]"
+                className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/2 p-4 text-left transition hover:border-white/20 hover:bg-white/5"
               >
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10">
                   <FileText size={18} className="text-blue-400" />
@@ -165,7 +165,7 @@ const Profile = () => {
 
               <button
                 onClick={() => navigate("/create-ad")}
-                className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-left transition hover:border-white/20 hover:bg-white/[0.05]"
+                className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/2 p-4 text-left transition hover:border-white/20 hover:bg-white/5"
               >
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/10">
                   <Plus size={18} className="text-violet-400" />
@@ -186,7 +186,7 @@ const Profile = () => {
 
               <button
                 onClick={() => navigate("/credits")}
-                className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-left transition hover:border-white/20 hover:bg-white/[0.05]"
+                className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/2 p-4 text-left transition hover:border-white/20 hover:bg-white/5"
               >
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10">
                   <Coins size={18} className="text-amber-400" />
@@ -243,7 +243,7 @@ const Profile = () => {
             </div>
           </div>
 
-          <div className="border-t border-white/10 bg-red-500/[0.02] p-5 sm:p-8">
+          <div className="border-t border-white/10 bg-red-500/2 p-5 sm:p-8">
             <button
               onClick={handleLogout}
               className="inline-flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/5 px-5 py-3 text-sm font-semibold text-red-400 transition hover:border-red-500/30 hover:bg-red-500/10"

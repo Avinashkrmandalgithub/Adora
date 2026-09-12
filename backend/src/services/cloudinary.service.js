@@ -31,11 +31,22 @@ export const uploadImage = (fileBuffer) => {
 
 export const deleteImage = async (publicId) => {
   try {
-    const result = await cloudinary.uploader.destroy(publicId);
+    if (!publicId) {
+      throw new Error("Cloudinary publicId is required");
+    }
+
+    const result = await cloudinary.uploader.destroy(publicId, {
+      resource_type: "image",
+    });
+
+    if (result.result !== "ok" && result.result !== "not found") {
+      throw new Error(`Cloudinary image deletion failed: ${result.result}`);
+    }
 
     return result;
   } catch (error) {
-    console.error("❌ Cloudinary delete error:", error);
+    console.error(`❌ Cloudinary delete error for ${publicId}:`, error);
+
     throw error;
   }
 };
