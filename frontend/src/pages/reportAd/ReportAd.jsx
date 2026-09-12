@@ -175,7 +175,7 @@ const ReportAd = () => {
               Go back
             </button>
 
-            <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-8 text-center shadow-2xl backdrop-blur-xl sm:p-12">
+            <div className="rounded-3xl border border-white/10 bg-white/4 p-8 text-center shadow-2xl backdrop-blur-xl sm:p-12">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-500/10 text-red-400">
                 <AlertCircle size={30} />
               </div>
@@ -215,7 +215,7 @@ const ReportAd = () => {
           <div className="absolute left-1/2 top-10 h-96 w-96 -translate-x-1/2 rounded-full bg-emerald-500/10 blur-3xl" />
 
           <div className="relative mx-auto flex min-h-[calc(100vh-160px)] max-w-xl items-center">
-            <div className="w-full rounded-3xl border border-white/10 bg-white/[0.04] p-8 text-center shadow-2xl backdrop-blur-xl sm:p-12">
+            <div className="w-full rounded-3xl border border-white/10 bg-white/4 p-8 text-center shadow-2xl backdrop-blur-xl sm:p-12">
               <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-400/10 text-emerald-400">
                 <CheckCircle2 size={40} />
               </div>
@@ -272,7 +272,7 @@ const ReportAd = () => {
 
       <main className="relative min-h-[calc(100vh-80px)] overflow-hidden bg-slate-950 px-4 py-8 sm:py-12">
         <div className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-red-500/[0.07] blur-3xl" />
-        <div className="pointer-events-none absolute -right-32 bottom-10 h-80 w-80 rounded-full bg-purple-500/[0.05] blur-3xl" />
+        <div className="pointer-events-none absolute -right-32 bottom-10 h-80 w-80 rounded-full bg-purple-500/5 blur-3xl" />
 
         <div className="relative mx-auto max-w-3xl">
           <button
@@ -313,7 +313,7 @@ const ReportAd = () => {
                 Listing you're reporting
               </p>
 
-              <div className="flex gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3">
+              <div className="flex gap-4 rounded-2xl border border-white/[0.07] bg-white/2.5 p-3">
                 {ad.images?.[0]?.url ? (
                   <img
                     src={ad.images[0].url}
@@ -343,7 +343,7 @@ const ReportAd = () => {
 
             <form onSubmit={handleSubmit} className="px-5 py-6 sm:px-8 sm:py-8">
               {error && (
-                <div className="mb-6 flex items-start gap-3 rounded-2xl border border-red-500/20 bg-red-500/[0.08] p-4">
+                <div className="mb-6 flex items-start gap-3 rounded-2xl border border-red-500/20 bg-red-500/8 p-4">
                   <AlertCircle
                     size={18}
                     className="mt-0.5 shrink-0 text-red-400"
@@ -379,8 +379,8 @@ const ReportAd = () => {
                         }}
                         className={`group relative rounded-2xl border p-4 text-left transition ${
                           selected
-                            ? "border-red-400/40 bg-red-500/[0.08] ring-1 ring-red-400/20"
-                            : "border-white/[0.07] bg-white/[0.025] hover:border-white/[0.15] hover:bg-white/[0.045]"
+                            ? "border-red-400/40 bg-red-500/8 ring-1 ring-red-400/20"
+                            : "border-white/[0.07] bg-white/2.5 hover:border-white/15 hover:bg-white/4.5"
                         } disabled:cursor-not-allowed disabled:opacity-60`}
                       >
                         <div className="flex items-start gap-3">
@@ -449,11 +449,11 @@ const ReportAd = () => {
                   disabled={submitting}
                   rows={5}
                   placeholder="Describe the issue you noticed..."
-                  className="w-full resize-none rounded-2xl border border-white/[0.08] bg-black/20 px-4 py-3.5 text-sm leading-6 text-white outline-none placeholder:text-slate-600 transition focus:border-white/20 focus:bg-black/30 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full resize-none rounded-2xl border border-white/8 bg-black/20 px-4 py-3.5 text-sm leading-6 text-white outline-none placeholder:text-slate-600 transition focus:border-white/20 focus:bg-black/30 disabled:cursor-not-allowed disabled:opacity-60"
                 />
               </div>
 
-              <div className="mt-6 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4">
+              <div className="mt-6 rounded-2xl border border-white/6 bg-white/2 p-4">
                 <div className="flex items-start gap-3">
                   <ShieldAlert
                     size={17}
@@ -472,7 +472,7 @@ const ReportAd = () => {
                   type="button"
                   disabled={submitting}
                   onClick={() => navigate(`/ads/${id}`)}
-                  className="rounded-xl border border-white/[0.08] px-5 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/[0.04] hover:text-white disabled:opacity-50"
+                  className="rounded-xl border border-white/8 px-5 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/4 hover:text-white disabled:opacity-50"
                 >
                   Cancel
                 </button>

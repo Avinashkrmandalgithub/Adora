@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, MapPin, Search } from "lucide-react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 
 import { getAds } from "../services/ad.service";
 import SEO from "../components/SEO";
@@ -52,10 +57,10 @@ const PAGE_SIZE = 8;
 const Ads = () => {
   const { category: categorySlug, city: citySlug } = useParams();
 
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
-
   const [searchModalOpen, setSearchModalOpen] = useState(false);
 
   const [ads, setAds] = useState([]);
@@ -65,6 +70,8 @@ const Ads = () => {
   const [filters, setFilters] = useState(emptyFilters);
 
   const [pagination, setPagination] = useState(DEFAULT_PAGINATION);
+
+  const [reloadKey, setReloadKey] = useState(0);
 
   const allCities = useMemo(
     () => [...new Set(Object.values(indianLocations).flat())].sort(),
@@ -224,7 +231,7 @@ const Ads = () => {
     return () => {
       cancelled = true;
     };
-  }, [buildApiParams]);
+  }, [buildApiParams, reloadKey]);
 
   const updateFilter = (key, value) => {
     setFilters((previous) => ({
@@ -249,21 +256,61 @@ const Ads = () => {
       ]),
     );
 
-    const params = new URLSearchParams();
+    const selectedCategory = nextFilters.category;
 
-    if (!categorySlug) {
-      if (nextFilters.category) {
-        params.set("category", nextFilters.category);
+    const selectedCity = nextFilters.city;
+
+    const currentCategory = resolvedCategory;
+
+    const currentCity = resolvedCity;
+
+    const categoryChanged = selectedCategory !== currentCategory;
+
+    const cityChanged = selectedCity !== currentCity;
+
+    let targetPath = "/ads";
+
+    /*
+     * Build clean category/city routes whenever
+     * category or city is selected.
+     */
+    if (selectedCategory) {
+      const categoryPath = `/category/${slugify(selectedCategory)}`;
+
+      if (selectedCity) {
+        targetPath = `${categoryPath}/${slugify(selectedCity)}`;
+      } else {
+        targetPath = categoryPath;
       }
     }
 
-    if (!citySlug) {
+    const isUsingCategoryRoute =
+      Boolean(selectedCategory) && (categoryChanged || Boolean(categorySlug));
+
+    const isUsingCityRoute =
+      Boolean(selectedCity) && (cityChanged || Boolean(citySlug));
+
+    const params = new URLSearchParams();
+
+    /*
+     * If category is not represented by the route,
+     * keep it as a query parameter.
+     */
+    if (!isUsingCategoryRoute && selectedCategory) {
+      params.set("category", selectedCategory);
+    }
+
+    /*
+     * If city is not represented by the route,
+     * keep state/city as query parameters.
+     */
+    if (!isUsingCityRoute) {
       if (nextFilters.state) {
         params.set("state", nextFilters.state);
       }
 
-      if (nextFilters.city) {
-        params.set("city", nextFilters.city);
+      if (selectedCity) {
+        params.set("city", selectedCity);
       }
     }
 
@@ -282,11 +329,13 @@ const Ads = () => {
     filterKeys.forEach((key) => {
       const value = nextFilters[key];
 
-      if (value) {
-        const urlKey = key === "keyword" ? "search" : key;
-
-        params.set(urlKey, value);
+      if (!value) {
+        return;
       }
+
+      const urlKey = key === "keyword" ? "search" : key;
+
+      params.set(urlKey, value);
     });
 
     if (sort !== "newest") {
@@ -295,7 +344,9 @@ const Ads = () => {
 
     params.set("page", "1");
 
-    setSearchParams(params);
+    const queryString = params.toString();
+
+    navigate(queryString ? `${targetPath}?${queryString}` : targetPath);
 
     setSearchModalOpen(false);
     setCategoryMenuOpen(false);
@@ -304,23 +355,21 @@ const Ads = () => {
   const handleClearFilters = () => {
     setFilters(emptyFilters);
 
-    const params = new URLSearchParams();
-
-    if (categorySlug) {
-      setSearchParams(params);
-      setSearchModalOpen(false);
-      setCategoryMenuOpen(false);
-      return;
-    }
-
-    if (citySlug) {
-      setSearchParams(params);
-      setSearchModalOpen(false);
-      setCategoryMenuOpen(false);
-      return;
-    }
-
+    /*
+     * Query filters are cleared.
+     *
+     * If currently on:
+     * /category/vehicles
+     *
+     * it stays there.
+     *
+     * If currently on:
+     * /category/vehicles/delhi
+     *
+     * it stays there.
+     */
     setSearchParams({});
+
     setSearchModalOpen(false);
     setCategoryMenuOpen(false);
   };
@@ -354,9 +403,11 @@ const Ads = () => {
 
     setSearchParams(params);
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
+    requestAnimationFrame(() => {
+      document.getElementById("listings-section")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
     });
   };
 
@@ -643,9 +694,7 @@ const Ads = () => {
 
             <button
               type="button"
-              onClick={() => {
-                setSearchParams(new URLSearchParams(searchParams));
-              }}
+              onClick={() => setReloadKey((previous) => previous + 1)}
               className="mt-3 text-xs font-bold text-white underline underline-offset-4 transition hover:text-violet-300"
             >
               Try Again
@@ -678,7 +727,10 @@ const Ads = () => {
             </button>
           </div>
         ) : (
-          <div className="mt-6 space-y-4 sm:mt-7 sm:space-y-5">
+          <div
+            id="listings-section"
+            className="mt-6 space-y-4 sm:mt-7 sm:space-y-5"
+          >
             {ads.map((ad) => (
               <AdListItem key={ad._id} ad={ad} promotion={getPromotion(ad)} />
             ))}
