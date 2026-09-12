@@ -31,7 +31,8 @@ app.use("/api/credits", creditRoutes);
 app.use("/api/locations", locationRoutes);
 app.use("/api/reports", reportRoutes);
 
-app.use("/api/health", (req, res) => {
+
+app.use("/", (req, res) => {
   res.status(200).json({
     success: true,
     message: "Adora API is running ❤️",
