@@ -2,39 +2,45 @@ import { SlidersHorizontal } from "lucide-react";
 
 const AdsToolbar = ({ totalAds, loading, sort, setSort, onOpenFilters }) => {
   return (
-    <div className="flex flex-col gap-4 border-b border-white/10 pb-4 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <p className="text-xs font-medium text-zinc-400">
-          {!loading && (
-            <span>
-              Showing <strong className="text-white">{totalAds}</strong>{" "}
-              listings
-            </span>
-          )}
-        </p>
+    <div className="flex flex-col gap-3 border-b border-white/10 pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        {!loading && (
+          <p className="text-xs text-zinc-500 sm:text-sm">
+            <span className="font-medium text-zinc-400">{totalAds}</span>{" "}
+            {totalAds === 1 ? "listing" : "listings"} found
+          </p>
+        )}
+
+        {loading && (
+          <div className="h-4 w-28 animate-pulse rounded bg-white/5" />
+        )}
       </div>
 
-      <div className="flex items-center gap-3">
-        {/* Mobile Filters Button */}
+      <div className="flex items-center gap-2.5">
         <button
           type="button"
           onClick={onOpenFilters}
-          className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs text-zinc-300 transition hover:bg-white/10 hover:text-white lg:hidden"
+          className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs font-medium text-zinc-300 transition hover:border-violet-500/30 hover:bg-violet-500/[0.06] hover:text-white lg:hidden"
         >
-          <SlidersHorizontal size={14} />
+          <SlidersHorizontal size={15} />
           Filters
         </button>
 
-        {/* Sort Select Dropdown */}
         <div className="flex items-center gap-2">
-          <span className="text-xs text-zinc-500">Sort:</span>
+          <span className="hidden text-xs text-zinc-600 sm:inline">
+            Sort by
+          </span>
+
           <select
             value={sort}
-            onChange={(e) => setSort(e.target.value)}
-            className="rounded-xl border border-white/10 bg-[#111114] px-3 py-2 text-xs text-zinc-300 outline-none transition focus:border-violet-500/40"
+            onChange={(event) => setSort(event.target.value)}
+            aria-label="Sort listings"
+            className="cursor-pointer rounded-xl border border-white/10 bg-[#111114] px-3 py-2.5 text-xs font-medium text-zinc-300 outline-none transition hover:border-white/20 focus:border-violet-500/40 focus:ring-1 focus:ring-violet-500/20"
           >
             <option value="newest">Newest First</option>
+
             <option value="oldest">Oldest First</option>
+
             <option value="updated">Recently Updated</option>
           </select>
         </div>

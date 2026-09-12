@@ -19,7 +19,35 @@ import Profile from "./pages/Profile.jsx";
 import EditAd from "./pages/EditAd.jsx";
 import PromoteAd from "./pages/PromoteAd.jsx";
 
+import Terms from "./pages/legals/Terms.jsx";
+import Privacy from "./pages/legals/Privacy.jsx";
+import Cookies from "./pages/legals/Cookies.jsx";
+import Contact from "./pages/legals/Contact.jsx";
+import Help from "./pages/legals/Help.jsx";
+import Security from "./pages/legals/Security.jsx";
+
 import NotFound from "./pages/not_found/NotFound.jsx";
+import ReportAd from "./pages/reportAd/ReportAd.jsx";
+
+const publicExactRoutes = [
+  "/",
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
+  "/ads",
+  "/create-ad",
+  "/my-ads",
+  "/credits",
+  "/profile",
+  "/terms",
+  "/privacy",
+  "/cookies",
+  "/contact",
+  "/help",
+  "/security",
+];
 
 function App() {
   const location = useLocation();
@@ -32,24 +60,15 @@ function App() {
     "/verify-email",
   ];
 
+  const isKnownDynamicRoute =
+    location.pathname.startsWith("/ads/") ||
+    location.pathname.startsWith("/category/") ||
+    location.pathname.startsWith("/edit-ad/") ||
+    location.pathname.startsWith("/promote-ad/");
+  location.pathname.startsWith("/report/");
+
   const isNotFoundPage =
-    ![
-      "/",
-      "/login",
-      "/register",
-      "/forgot-password",
-      "/reset-password",
-      "/verify-email",
-      "/ads",
-      "/create-ad",
-      "/my-ads",
-      "/credits",
-      "/profile",
-    ].includes(location.pathname) &&
-    !location.pathname.startsWith("/ads/") &&
-    !location.pathname.startsWith("/category/") &&
-    !location.pathname.startsWith("/edit-ad/") &&
-    !location.pathname.startsWith("/promote-ad/");
+    !publicExactRoutes.includes(location.pathname) && !isKnownDynamicRoute;
 
   const hideNavbar =
     noNavbarRoutes.includes(location.pathname) || isNotFoundPage;
@@ -62,7 +81,7 @@ function App() {
         {/* Public routes */}
         <Route path="/" element={<Home />} />
 
-        {/* Auth routes - NO NAVBAR */}
+        {/* Auth routes */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -72,23 +91,27 @@ function App() {
         {/* Listing routes */}
         <Route path="/ads" element={<Ads />} />
         <Route path="/ads/:id" element={<AdDetails />} />
+        <Route path="/report/:id" element={<ReportAd />} />
 
         {/* Category routes */}
         <Route path="/category/:category" element={<Ads />} />
         <Route path="/category/:category/:city" element={<Ads />} />
 
+        {/* Legal & support */}
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/cookies" element={<Cookies />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/help" element={<Help />} />
+        <Route path="/security" element={<Security />} />
+
         {/* Protected routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/create-ad" element={<CreateAd />} />
-
           <Route path="/my-ads" element={<MyAds />} />
-
           <Route path="/credits" element={<Credits />} />
-
           <Route path="/profile" element={<Profile />} />
-
           <Route path="/edit-ad/:id" element={<EditAd />} />
-
           <Route path="/promote-ad/:id" element={<PromoteAd />} />
         </Route>
 

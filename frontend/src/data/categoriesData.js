@@ -38,7 +38,7 @@ export const secondaryCategories = [
       "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&q=80&w=600",
     description:
       "Transsexual escorts let you enjoy a new kind of sexual services. You will have some unusual experiences with transsexual escort, shemale, and lady boy who have mastered in erotic sex services. Compare and find the best one based on your preferences.",
-    cities: ["Bangalore", "Hyderabad", "Mumbai"],
+    cities: ["Bangalore", "Hyderabad", "Mumbai", "Delhi", "Pune"],
   },
   {
     name: "Adult Meeting",
@@ -47,7 +47,7 @@ export const secondaryCategories = [
       "https://plus.unsplash.com/premium_photo-1661674318816-656ade7b7a26?auto=format&fit=crop&q=80&w=600",
     description:
       "Reliable classified ads for enjoying sexy companionship with local boys and girls. Locate your true love to enjoy stimulating adult meetings. The adult ads include many love seekers who are looking for sexy partners for their sexual satisfaction.",
-    cities: ["Bangalore", "Hyderabad", "Mumbai"],
+    cities: ["Bangalore", "Hyderabad", "Mumbai", "Delhi", "Pune"],
   },
 ];
 

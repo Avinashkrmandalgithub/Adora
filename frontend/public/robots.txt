@@ -13,4 +13,4 @@ Disallow: /create-ad
 Disallow: /edit-ad/
 Disallow: /promote-ad/
 
-Sitemap: https://localhost:5173/sitemap.xml
+Sitemap: https://YOUR-DOMAIN.com/sitemap.xml

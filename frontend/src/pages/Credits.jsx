@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { Check, Coins, CreditCard, Loader2, RefreshCw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import api from "../services/api";
+import {
+  getCredits,
+  createCreditOrder,
+  verifyCreditPayment,
+} from "../services/credits.service";
 import { useAuth } from "../context/AuthContext";
 import SEO from "../components/SEO";
 
@@ -48,7 +52,7 @@ const Credits = () => {
     try {
       setLoadingBalance(true);
 
-      const response = await api.get("/credits");
+      const response = await getCredits();
 
       const credits =
         response.data?.data?.credits ?? response.data?.data?.balance ?? 0;
@@ -114,9 +118,7 @@ const Credits = () => {
       }
 
       // Create order on our backend
-      const response = await api.post("/credits/orders", {
-        packageKey: selectedPackage.key,
-      });
+      const response = await createCreditOrder(selectedPackage.key);
 
       const order = response.data?.data;
 
@@ -152,11 +154,9 @@ const Credits = () => {
           try {
             setError("");
 
-            const verifyResponse = await api.post("/credits/orders/verify", {
+            const verifyResponse = await verifyCreditPayment({
               razorpay_order_id: paymentResponse.razorpay_order_id,
-
               razorpay_payment_id: paymentResponse.razorpay_payment_id,
-
               razorpay_signature: paymentResponse.razorpay_signature,
             });
 
