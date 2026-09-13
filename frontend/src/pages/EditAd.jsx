@@ -1568,7 +1568,7 @@ const MultiSelectDropdown = ({
       <button
         type="button"
         onClick={onOpen}
-        className={`flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl border bg-zinc-950 px-3 py-2.5 text-left text-sm outline-none transition-all duration-200 ${
+        className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border bg-zinc-950 px-3 py-2.5 text-left text-sm outline-none transition-all duration-200 ${
           open
             ? "border-zinc-500 ring-2 ring-zinc-500/10"
             : "border-zinc-800 hover:border-zinc-600"
