@@ -449,7 +449,7 @@ const Ads = () => {
           ? `Listings in ${resolvedCity}`
           : urlFilters.keyword
             ? `Search results for "${urlFilters.keyword}"`
-            : "Discover Listings";
+            : "Call girls India and Escort services - Adora";
 
   const seoDescription =
     resolvedCategory && resolvedCity

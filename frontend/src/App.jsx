@@ -79,7 +79,7 @@ function App() {
 
       <Routes>
         {/* Public routes */}
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Ads />} />
 
         {/* Auth routes */}
         <Route path="/login" element={<Login />} />
