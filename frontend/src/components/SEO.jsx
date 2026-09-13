@@ -1,12 +1,11 @@
 import { Helmet } from "react-helmet-async";
 
-const SITE_URL =
-  import.meta.env.VITE_SITE_URL || "https://padhaiwala-ai.vercel.app";
+const SITE_URL = import.meta.env.VITE_SITE_URL || "https://adoraindia.com";
 
-const DEFAULT_TITLE = "Adora India — Classified Ads & Local Listings";
+const DEFAULT_TITLE = "Escort service and Adult meetings in India - Adora";
 
 const DEFAULT_DESCRIPTION =
-  "Discover classified ads, local listings, services, jobs, property, vehicles and more across India on Adora.";
+  "Discover classified ads, local listings, escort services, call girl, male escort, transexual, adult meeting, and more across India on Adora.";
 
 const SEO = ({
   title,
