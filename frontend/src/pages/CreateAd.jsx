@@ -10,47 +10,66 @@ import { createAd } from "../services/ad.service";
 import { searchLocations } from "../services/location.service";
 import Footer from "../components/Footer";
 
-const initialForm = {
-  title: "",
-  description: "",
-  age: "",
-  category: "",
-  workType: "",
-
-  country: "",
-  state: "",
-  city: "",
-  area: "",
-
-  ethnicity: "",
-  nationality: "",
-  hair: "",
-  breast: "",
-  bodyType: "",
-  appearance: "",
-  profileType: "",
-
-  services: "",
-  attentionTo: "",
-  placeOfService: "",
-
-  phone: "",
-  whatsapp: "",
-  telegram: "",
-  arattai: "",
-};
-
 const CreateAd = () => {
   const navigate = useNavigate();
 
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState({
+    title: "",
+    description: "",
+    age: "",
+    category: "",
+    workType: "",
+    country: "",
+    state: "",
+    city: "",
+    area: "",
+    ethnicity: "",
+    nationality: "",
+    hair: "",
+    breast: "",
+    bodyType: "",
+    appearance: "",
+    profileType: "",
+    services: "",
+    attentionTo: "",
+    placeOfService: "",
+    phone: "",
+    whatsapp: "",
+    telegram: "",
+    arattai: "",
+  });
+
   const [images, setImages] = useState([]);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const [locationSuggestions, setLocationSuggestions] = useState([]);
   const [locationLoading, setLocationLoading] = useState(false);
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const inputClass =
+    "w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-white outline-none transition focus:border-zinc-500";
+
+  const labelClass = "mb-2 block text-sm font-medium text-zinc-300";
+
+  const sectionClass =
+    "rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 sm:p-6";
+
+  const parseCommaSeparated = (value) =>
+    value
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+
+    setError("");
+  };
 
   useEffect(() => {
     const query = typeof form.city === "string" ? form.city.trim() : "";
@@ -67,7 +86,9 @@ const CreateAd = () => {
 
         const response = await searchLocations(query);
 
-        setLocationSuggestions(response.data?.data || []);
+        setLocationSuggestions(
+          Array.isArray(response.data?.data) ? response.data.data : [],
+        );
       } catch (error) {
         console.error("Location search error:", error);
         setLocationSuggestions([]);
@@ -78,15 +99,6 @@ const CreateAd = () => {
 
     return () => clearTimeout(timer);
   }, [form.city]);
-
-  const updateField = (field, value) => {
-    setForm((previous) => ({
-      ...previous,
-      [field]: value,
-    }));
-
-    setError("");
-  };
 
   const handleLocationInput = (value) => {
     if (typeof value === "object" && value !== null) {
@@ -108,66 +120,14 @@ const CreateAd = () => {
   const handleLocationSelect = (location) => {
     setForm((previous) => ({
       ...previous,
-      country: location.country || "India",
+      country: location.country || "",
       state: location.state || "",
       city: location.city || "",
+      area: location.area || "",
     }));
 
     setLocationSuggestions([]);
     setError("");
-  };
-
-  const handleImages = (event) => {
-    const selectedFiles = Array.from(event.target.files || []);
-
-    if (!selectedFiles.length) {
-      return;
-    }
-
-    const remainingSlots = 5 - images.length;
-
-    if (remainingSlots <= 0) {
-      setError("Maximum 5 images are allowed.");
-      return;
-    }
-
-    const filesToAdd = selectedFiles.slice(0, remainingSlots);
-
-    const invalidFile = filesToAdd.find(
-      (file) => !file.type.startsWith("image/"),
-    );
-
-    if (invalidFile) {
-      setError("Only image files are allowed.");
-      return;
-    }
-
-    const oversizedFile = filesToAdd.find(
-      (file) => file.size > 5 * 1024 * 1024,
-    );
-
-    if (oversizedFile) {
-      setError("Each image must be smaller than 5MB.");
-      return;
-    }
-
-    setImages((previous) => [...previous, ...filesToAdd]);
-    setError("");
-
-    event.target.value = "";
-  };
-
-  const removeImage = (index) => {
-    setImages((previous) =>
-      previous.filter((_, imageIndex) => imageIndex !== index),
-    );
-  };
-
-  const parseCommaSeparated = (value) => {
-    return value
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean);
   };
 
   const validateForm = () => {
@@ -175,45 +135,28 @@ const CreateAd = () => {
       return "Title is required.";
     }
 
-    if (form.title.trim().length < 3) {
-      return "Title must be at least 3 characters.";
-    }
-
     if (!form.description.trim()) {
       return "Description is required.";
     }
 
+    if (!form.age) {
+      return "Age is required.";
+    }
+
+    if (Number(form.age) < 18) {
+      return "Age must be at least 18.";
+    }
+
     if (!form.category) {
-      return "Please select a category.";
+      return "Category is required.";
     }
 
     if (!form.workType) {
-      return "Please select a work type.";
-    }
-
-    const age = Number(form.age);
-
-    if (!form.age || !Number.isInteger(age) || age < 18 || age > 100) {
-      return "Age must be between 18 and 100.";
+      return "Work type is required.";
     }
 
     if (!form.country || !form.state || !form.city) {
-      return "Please select a valid Indian location from the suggestions.";
-    }
-
-    if (images.length === 0) {
-      return "Please upload at least one image.";
-    }
-
-    const hasContact = [
-      form.phone,
-      form.whatsapp,
-      form.telegram,
-      form.arattai,
-    ].some((value) => value.trim());
-
-    if (!hasContact) {
-      return "Please add at least one contact method.";
+      return "Please select a valid location from the suggestions.";
     }
 
     return "";
@@ -230,14 +173,14 @@ const CreateAd = () => {
     }
 
     try {
-      setLoading(true);
+      setSaving(true);
       setError("");
 
       const formData = new FormData();
 
       formData.append("title", form.title.trim());
       formData.append("description", form.description.trim());
-      formData.append("age", String(Number(form.age)));
+      formData.append("age", form.age);
       formData.append("category", form.category);
       formData.append("workType", form.workType);
 
@@ -251,18 +194,13 @@ const CreateAd = () => {
         }),
       );
 
-      formData.append(
-        "profile",
-        JSON.stringify({
-          ethnicity: form.ethnicity.trim() || null,
-          nationality: form.nationality.trim() || null,
-          hair: form.hair.trim() || null,
-          breast: form.breast.trim() || null,
-          bodyType: form.bodyType.trim() || null,
-          appearance: form.appearance.trim() || null,
-          profileType: form.profileType.trim() || null,
-        }),
-      );
+      formData.append("ethnicity", form.ethnicity);
+      formData.append("nationality", form.nationality);
+      formData.append("hair", form.hair);
+      formData.append("breast", form.breast);
+      formData.append("bodyType", form.bodyType);
+      formData.append("appearance", form.appearance);
+      formData.append("profileType", form.profileType);
 
       formData.append(
         "services",
@@ -282,10 +220,10 @@ const CreateAd = () => {
       formData.append(
         "contact",
         JSON.stringify({
-          phone: form.phone.trim() || null,
-          whatsapp: form.whatsapp.trim() || null,
-          telegram: form.telegram.trim() || null,
-          arattai: form.arattai.trim() || null,
+          phone: form.phone.trim(),
+          whatsapp: form.whatsapp.trim(),
+          telegram: form.telegram.trim(),
+          arattai: form.arattai.trim(),
         }),
       );
 
@@ -300,351 +238,402 @@ const CreateAd = () => {
       console.error("Create ad error:", error);
 
       setError(
-        error.response?.data?.message || "Unable to create your advertisement.",
+        error?.response?.data?.message ||
+          "Failed to create ad. Please try again.",
       );
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-white">
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+    <div className="min-h-screen bg-black text-white">
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="mb-6 flex items-center gap-2 text-sm text-zinc-400 transition hover:text-white"
+        >
+          <ArrowLeft size={18} />
+          Back
+        </button>
+
         <div className="mb-8">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="mb-6 flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-zinc-500 transition hover:bg-white/5 hover:text-white"
-          >
-            <ArrowLeft size={17} />
-            Back
-          </button>
+          <h1 className="text-2xl font-bold">Create Advertisement</h1>
 
-          <p className="text-sm uppercase tracking-[0.2em] text-zinc-500">
-            Create listing
-          </p>
-
-          <h1 className="mt-2 text-3xl font-bold">Post your advertisement</h1>
-
-          <p className="mt-2 text-sm text-zinc-400">
-            Add clear and accurate information so people can find your listing.
+          <p className="mt-2 text-sm text-zinc-500">
+            Add your listing details below.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <section className="rounded-2xl border border-white/10 bg-[#111114] p-5 sm:p-6">
-            <h2 className="text-lg font-semibold">Basic information</h2>
+        {error && (
+          <div className="mb-6 rounded-xl border border-red-900 bg-red-950/40 px-4 py-3 text-sm text-red-400">
+            {error}
+          </div>
+        )}
 
-            <div className="mt-6 space-y-5">
-              <div>
-                <label className="mb-2 block text-sm font-medium text-zinc-300">
-                  Title <span className="text-red-400">*</span>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* BASIC INFORMATION */}
+          <section className={sectionClass}>
+            <h2 className="mb-6 text-lg font-semibold">Basic Information</h2>
+
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label htmlFor="title" className={labelClass}>
+                  Title
                 </label>
 
                 <input
+                  id="title"
+                  name="title"
                   type="text"
                   value={form.title}
-                  onChange={(event) => updateField("title", event.target.value)}
-                  placeholder="What are you offering?"
-                  maxLength={100}
-                  className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
+                  onChange={handleChange}
+                  className={inputClass}
+                  disabled={saving}
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="description" className={labelClass}>
+                  Description
+                </label>
+
+                <textarea
+                  id="description"
+                  name="description"
+                  value={form.description}
+                  onChange={handleChange}
+                  rows={5}
+                  className={inputClass}
+                  disabled={saving}
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-zinc-300">
-                  Description <span className="text-red-400">*</span>
+                <label htmlFor="age" className={labelClass}>
+                  Age
                 </label>
 
-                <textarea
-                  value={form.description}
-                  onChange={(event) =>
-                    updateField("description", event.target.value)
-                  }
-                  placeholder="Describe your advertisement..."
-                  rows={6}
-                  maxLength={2000}
-                  className="w-full resize-none rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
+                <input
+                  id="age"
+                  name="age"
+                  type="number"
+                  min="18"
+                  value={form.age}
+                  onChange={handleChange}
+                  placeholder="Enter age"
+                  className={inputClass}
+                  disabled={saving}
                 />
               </div>
 
-              <div className="grid gap-5 md:grid-cols-3">
-                <SuggestionInput
-                  label="Category"
-                  required
+              <div>
+                <label htmlFor="category" className={labelClass}>
+                  Category
+                </label>
+
+                <select
+                  id="category"
+                  name="category"
                   value={form.category}
-                  onChange={(value) => updateField("category", value)}
-                  suggestions={categories}
-                  placeholder="Select category..."
-                />
+                  onChange={handleChange}
+                  className={inputClass}
+                  disabled={saving}
+                >
+                  <option value="">Select category</option>
 
-                <SuggestionInput
-                  label="Work Type"
-                  required
+                  {categories.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="workType" className={labelClass}>
+                  Work Type
+                </label>
+
+                <select
+                  id="workType"
+                  name="workType"
                   value={form.workType}
-                  onChange={(value) => updateField("workType", value)}
-                  suggestions={workTypes}
-                  placeholder="Select work type..."
-                />
+                  onChange={handleChange}
+                  className={inputClass}
+                  disabled={saving}
+                >
+                  <option value="">Select work type</option>
 
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-zinc-300">
-                    Age <span className="text-red-400">*</span>
-                  </label>
-
-                  <input
-                    type="number"
-                    min="18"
-                    max="100"
-                    value={form.age}
-                    onChange={(event) => updateField("age", event.target.value)}
-                    placeholder="18+"
-                    className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
-                  />
-                </div>
+                  {workTypes.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-[#111114] p-5 sm:p-6">
-            <div className="flex items-center gap-2">
-              <MapPin size={19} />
-              <h2 className="text-lg font-semibold">Location</h2>
+          {/* LOCATION */}
+          <section className={sectionClass}>
+            <div className="mb-6">
+              <div className="flex items-center gap-2">
+                <MapPin size={19} />
+
+                <h2 className="text-lg font-semibold">Location</h2>
+              </div>
+
+              <p className="mt-1 text-xs text-zinc-500">
+                Search any city, area, state or country and select a location
+                from the suggestions.
+              </p>
             </div>
 
-            <p className="mt-2 text-sm text-zinc-500">
-              Search and select a city in India.
-            </p>
-
-            <div className="mt-6">
+            <div className="space-y-5">
               <SuggestionInput
-                label="City"
+                label="Location"
                 required
                 value={form.city}
                 onChange={handleLocationInput}
                 suggestions={locationSuggestions}
-                placeholder="Type city name..."
+                placeholder="Search city, area, state or country..."
                 loading={locationLoading}
               />
-            </div>
 
-            {form.country && form.state && form.city && (
-              <div className="mt-5 grid gap-5 md:grid-cols-3">
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-zinc-300">
-                    Country
-                  </label>
+              {form.country && form.state && form.city && (
+                <div className="grid gap-5 sm:grid-cols-3">
+                  <div>
+                    <label className={labelClass}>Country</label>
 
-                  <input
-                    value={form.country}
-                    readOnly
-                    className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-zinc-400 outline-none"
-                  />
+                    <input
+                      value={form.country}
+                      readOnly
+                      className={`${inputClass} text-zinc-400`}
+                    />
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>State</label>
+
+                    <input
+                      value={form.state}
+                      readOnly
+                      className={`${inputClass} text-zinc-400`}
+                    />
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>City</label>
+
+                    <input
+                      value={form.city}
+                      readOnly
+                      className={`${inputClass} text-zinc-400`}
+                    />
+                  </div>
                 </div>
+              )}
 
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-zinc-300">
-                    State
-                  </label>
+              <div>
+                <label htmlFor="area" className={labelClass}>
+                  Area <span className="text-zinc-600">(optional)</span>
+                </label>
 
-                  <input
-                    value={form.state}
-                    readOnly
-                    className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-zinc-400 outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-zinc-300">
-                    City
-                  </label>
-
-                  <input
-                    value={form.city}
-                    readOnly
-                    className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-zinc-400 outline-none"
-                  />
-                </div>
+                <input
+                  id="area"
+                  name="area"
+                  type="text"
+                  value={form.area}
+                  onChange={handleChange}
+                  placeholder="Area / locality"
+                  className={inputClass}
+                  disabled={saving}
+                />
               </div>
-            )}
+            </div>
+          </section>
 
-            <div className="mt-5">
-              <label className="mb-2 block text-sm font-medium text-zinc-300">
-                Area <span className="text-zinc-600">(optional)</span>
-              </label>
+          {/* PROFILE DETAILS */}
+          <section className={sectionClass}>
+            <h2 className="mb-6 text-lg font-semibold">Profile Details</h2>
 
-              <input
-                type="text"
-                value={form.area}
-                onChange={(event) => updateField("area", event.target.value)}
-                placeholder="Area / locality"
-                className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
+            <div className="grid gap-5 sm:grid-cols-2">
+              {profileFields.map((field) => (
+                <div key={field.key}>
+                  <label className={labelClass}>{field.label}</label>
+
+                  <input
+                    type="text"
+                    value={form[field.key]}
+                    onChange={(event) =>
+                      handleChange({
+                        target: {
+                          name: field.key,
+                          value: event.target.value,
+                        },
+                      })
+                    }
+                    placeholder={field.placeholder}
+                    className={inputClass}
+                    disabled={saving}
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* LISTING DETAILS */}
+          <section className={sectionClass}>
+            <h2 className="mb-6 text-lg font-semibold">Listing Details</h2>
+
+            <div className="grid gap-5 sm:grid-cols-3">
+              <MultiSelectDropdown
+                label="Services"
+                value={form.services}
+                options={[
+                  "Massage",
+                  "Oral",
+                  "Full Service",
+                  "Role Play",
+                  "BDSM",
+                  "Dinner Date",
+                  "Companionship",
+                  "French Kissing",
+                  "Cuddling",
+                  "Striptease",
+                  "Other",
+                ]}
+                onToggle={(value) =>
+                  setForm((previous) => {
+                    const current = parseCommaSeparated(previous.services);
+
+                    const next = current.includes(value)
+                      ? current.filter((item) => item !== value)
+                      : [...current, value];
+
+                    return {
+                      ...previous,
+                      services: next.join(", "),
+                    };
+                  })
+                }
+              />
+
+              <MultiSelectDropdown
+                label="Attention To"
+                value={form.attentionTo}
+                options={["Men", "Women", "Couples", "Everyone", "Other"]}
+                onToggle={(value) =>
+                  setForm((previous) => {
+                    const current = parseCommaSeparated(previous.attentionTo);
+
+                    const next = current.includes(value)
+                      ? current.filter((item) => item !== value)
+                      : [...current, value];
+
+                    return {
+                      ...previous,
+                      attentionTo: next.join(", "),
+                    };
+                  })
+                }
+              />
+
+              <MultiSelectDropdown
+                label="Place Of Service"
+                value={form.placeOfService}
+                options={[
+                  "Hotel",
+                  "Home",
+                  "Office",
+                  "Outcall",
+                  "Incall",
+                  "Other",
+                ]}
+                onToggle={(value) =>
+                  setForm((previous) => {
+                    const current = parseCommaSeparated(
+                      previous.placeOfService,
+                    );
+
+                    const next = current.includes(value)
+                      ? current.filter((item) => item !== value)
+                      : [...current, value];
+
+                    return {
+                      ...previous,
+                      placeOfService: next.join(", "),
+                    };
+                  })
+                }
               />
             </div>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-[#111114] p-5 sm:p-6">
-            <h2 className="text-lg font-semibold">Profile information</h2>
+          {/* CONTACT */}
+          <section className={sectionClass}>
+            <h2 className="mb-6 text-lg font-semibold">Contact</h2>
 
-            <p className="mt-2 text-sm text-zinc-500">
-              Optional information that can help users understand the listing.
-            </p>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <ContactInput
+                label="Phone"
+                name="phone"
+                value={form.phone}
+                onChange={handleChange}
+                disabled={saving}
+              />
 
-            <div className="mt-6 grid gap-5 md:grid-cols-2">
-              {profileFields.map((field) => (
-                <div key={field.key}>
-                  <label className="mb-2 block text-sm font-medium text-zinc-300">
-                    {field.label}
-                  </label>
+              <ContactInput
+                label="WhatsApp"
+                name="whatsapp"
+                value={form.whatsapp}
+                onChange={handleChange}
+                disabled={saving}
+              />
 
-                  <input
-                    type="text"
-                    value={form[field.key]}
-                    onChange={(event) =>
-                      updateField(field.key, event.target.value)
-                    }
-                    placeholder={field.placeholder}
-                    className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
-                  />
-                </div>
-              ))}
+              <ContactInput
+                label="Telegram"
+                name="telegram"
+                value={form.telegram}
+                onChange={handleChange}
+                disabled={saving}
+              />
+
+              <ContactInput
+                label="Arattai"
+                name="arattai"
+                value={form.arattai}
+                onChange={handleChange}
+                disabled={saving}
+              />
             </div>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-[#111114] p-5 sm:p-6">
-            <h2 className="text-lg font-semibold">Listing details</h2>
+          {/* IMAGES */}
+          <section className={sectionClass}>
+            <h2 className="mb-6 text-lg font-semibold">Images</h2>
 
-            <p className="mt-2 text-sm text-zinc-500">
-              For multiple values, separate them with commas.
-            </p>
-
-            <div className="mt-6 space-y-5">
-              <div>
-                <label className="mb-2 block text-sm font-medium text-zinc-300">
-                  Services
-                </label>
-
-                <input
-                  type="text"
-                  value={form.services}
-                  onChange={(event) =>
-                    updateField("services", event.target.value)
-                  }
-                  placeholder="Service 1, Service 2, Service 3"
-                  className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-zinc-300">
-                  Attention To
-                </label>
-
-                <input
-                  type="text"
-                  value={form.attentionTo}
-                  onChange={(event) =>
-                    updateField("attentionTo", event.target.value)
-                  }
-                  placeholder="Option 1, Option 2"
-                  className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-zinc-300">
-                  Place of Service
-                </label>
-
-                <input
-                  type="text"
-                  value={form.placeOfService}
-                  onChange={(event) =>
-                    updateField("placeOfService", event.target.value)
-                  }
-                  placeholder="Option 1, Option 2"
-                  className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
-                />
-              </div>
-            </div>
+            <ImageUploader images={images} setImages={setImages} />
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-[#111114] p-5 sm:p-6">
-            <h2 className="text-lg font-semibold">Contact</h2>
-
-            <p className="mt-2 text-sm text-zinc-500">
-              At least one contact method is required.
-            </p>
-
-            <div className="mt-6 grid gap-5 md:grid-cols-2">
-              {[
-                {
-                  key: "phone",
-                  label: "Phone",
-                  placeholder: "+91 98765 43210",
-                },
-                {
-                  key: "whatsapp",
-                  label: "WhatsApp",
-                  placeholder: "+91 98765 43210",
-                },
-                {
-                  key: "telegram",
-                  label: "Telegram",
-                  placeholder: "@username",
-                },
-                {
-                  key: "arattai",
-                  label: "Arattai",
-                  placeholder: "@username",
-                },
-              ].map((field) => (
-                <div key={field.key}>
-                  <label className="mb-2 block text-sm font-medium text-zinc-300">
-                    {field.label}
-                  </label>
-
-                  <input
-                    type="text"
-                    value={form[field.key]}
-                    onChange={(event) =>
-                      updateField(field.key, event.target.value)
-                    }
-                    placeholder={field.placeholder}
-                    className="w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/30"
-                  />
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <ImageUploader
-            images={images}
-            onAdd={handleImages}
-            onRemove={removeImage}
-          />
-
-          {error && (
-            <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-              {error}
-            </div>
-          )}
-
+          {/* SUBMIT */}
           <div className="flex justify-end">
             <button
               type="submit"
-              disabled={loading}
-              className="flex min-w-48 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 font-semibold text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={saving}
+              className="flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loading ? (
+              {saving ? (
                 <>
                   <Loader2 size={18} className="animate-spin" />
-                  Publishing...
+                  Creating...
                 </>
               ) : (
                 <>
                   <Plus size={18} />
-                  Publish Ad
+                  Create Advertisement
                 </>
               )}
             </button>
@@ -653,6 +642,79 @@ const CreateAd = () => {
       </main>
 
       <Footer />
+    </div>
+  );
+};
+
+const ContactInput = ({ label, name, value, onChange, disabled }) => (
+  <div>
+    <label
+      htmlFor={name}
+      className="mb-2 block text-sm font-medium text-zinc-300"
+    >
+      {label}
+    </label>
+
+    <input
+      id={name}
+      name={name}
+      type="text"
+      value={value}
+      onChange={onChange}
+      className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-white outline-none transition focus:border-zinc-500"
+      disabled={disabled}
+    />
+  </div>
+);
+
+const MultiSelectDropdown = ({ label, value, options, onToggle }) => {
+  const [open, setOpen] = useState(false);
+
+  const selected = value
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  return (
+    <div className="relative">
+      <label className="mb-2 block text-sm font-medium text-zinc-300">
+        {label}
+      </label>
+
+      <button
+        type="button"
+        onClick={() => setOpen((previous) => !previous)}
+        className="flex w-full items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-left text-sm text-white"
+      >
+        <span className={selected.length ? "text-white" : "text-zinc-500"}>
+          {selected.length ? selected.join(", ") : `Select ${label}`}
+        </span>
+
+        <span>⌄</span>
+      </button>
+
+      {open && (
+        <div className="absolute z-30 mt-2 max-h-60 w-full overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-950 p-2 shadow-xl">
+          {options.map((option) => {
+            const checked = selected.includes(option);
+
+            return (
+              <label
+                key={option}
+                className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-900"
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => onToggle(option)}
+                />
+
+                <span>{option}</span>
+              </label>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

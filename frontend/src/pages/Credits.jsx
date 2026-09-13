@@ -224,7 +224,7 @@ const Credits = () => {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="mb-8 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-zinc-400 transition hover:bg-white/[0.06] hover:text-white"
+          className="mb-8 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/3 px-3 py-2 text-xs font-medium text-zinc-400 transition hover:bg-white/6 hover:text-white"
         >
           <span aria-hidden="true">←</span>
           Back
@@ -373,7 +373,7 @@ const Credits = () => {
           })}
         </section>
 
-        <div className="mx-auto mt-8 max-w-2xl rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-center text-xs leading-5 text-zinc-500">
+        <div className="mx-auto mt-8 max-w-2xl rounded-xl border border-white/5 bg-white/2 px-4 py-3 text-center text-xs leading-5 text-zinc-500">
           Credits are non-transferable and are added to your account only after
           successful server-side payment verification.
         </div>

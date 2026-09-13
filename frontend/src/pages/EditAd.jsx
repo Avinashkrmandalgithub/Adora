@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   Check,
+  ChevronDown,
   ImagePlus,
   Loader2,
   MapPin,
@@ -12,15 +13,51 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { getAdById, updateAd } from "../services/ad.service";
 import { searchLocations } from "../services/location.service";
+import SuggestionInput from "../components/create-ad/SuggestionInput";
+
+ const parseList = (value) => {
+    if (Array.isArray(value)) {
+      return value
+        .map((item) => String(item).trim())
+        .filter(Boolean);
+    }
+
+    if (typeof value !== "string") {
+      return [];
+    }
+
+    const trimmed = value.trim();
+
+    if (!trimmed) {
+      return [];
+    }
+
+    if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+
+        if (Array.isArray(parsed)) {
+          return parsed
+            .map((item) => String(item).trim())
+            .filter(Boolean);
+        }
+      } catch {
+        // Fall back to comma-separated values.
+      }
+    }
+
+    return trimmed
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  };
 
 const categories = [
-  "Classifieds",
-  "Vehicles",
-  "Property",
-  "Electronics",
-  "Fashion",
-  "Home & Garden",
-  "Community",
+  "Call Girl",
+  "Male Escort",
+  "Massage",
+  "Transgender",
+  "Adult Meeting",
   "Other",
 ];
 
@@ -31,26 +68,88 @@ const workTypes = [
   "Other",
 ];
 
-const profileTypes = ["Individual", "Professional", "Business"];
+const profileTypes = [
+  "Individual",
+  "Professional",
+  "Business",
+];
 
-const bodyTypes = ["Slim", "Athletic", "Average", "Curvy", "Plus Size"];
+const bodyTypes = [
+  "Slim",
+  "Athletic",
+  "Average",
+  "Curvy",
+  "Plus Size",
+];
 
-const hairTypes = ["Black", "Brown", "Blonde", "Red", "Other"];
+const hairTypes = [
+  "Black",
+  "Brown",
+  "Blonde",
+  "Red",
+  "Other",
+];
 
-const inputClass =
-  "w-full rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none transition duration-200 placeholder:text-zinc-600 focus:border-violet-500/50 focus:bg-white/[0.02] focus:ring-2 focus:ring-violet-500/10";
+const nationalityOptions = [
+  "Indian",
+  "Other",
+];
 
-const selectClass =
-  "w-full appearance-none rounded-xl border border-white/10 bg-[#09090b] px-4 py-3 text-sm text-white outline-none transition duration-200 focus:border-violet-500/50 focus:bg-[#09090b] focus:ring-2 focus:ring-violet-500/10 [&>option]:bg-[#111114] [&>option]:text-white";
+const ethnicityOptions = [
+  "Asian",
+  "South Asian",
+  "Other",
+];
 
-const labelClass = "mb-2 block text-sm font-medium text-zinc-300";
+const breastTypes = [
+  "Small",
+  "Medium",
+  "Large",
+  "Other",
+];
 
-const sectionClass =
-  "rounded-2xl border border-white/10 bg-[#111114] p-5 shadow-sm transition duration-200 hover:border-white/[0.14] sm:p-6";
+const appearanceOptions = [
+  "Natural",
+  "Attractive",
+  "Elegant",
+  "Other",
+];
+
+const serviceOptions = [
+  "Massage",
+  "Oral",
+  "Full Service",
+  "Role Play",
+  "BDSM",
+  "Dinner Date",
+  "Companionship",
+  "French Kissing",
+  "Cuddling",
+  "Striptease",
+  "Other",
+];
+
+const attentionOptions = [
+  "Men",
+  "Women",
+  "Couples",
+  "Everyone",
+  "Other",
+];
+
+const placeOfServiceOptions = [
+  "Hotel",
+  "Home",
+  "Office",
+  "Outcall",
+  "Incall",
+  "Other",
+];
 
 const EditAd = () => {
-  const { id } = useParams();
   const navigate = useNavigate();
+  const { id } = useParams();
+
   const fileInputRef = useRef(null);
 
   const [form, setForm] = useState({
@@ -59,12 +158,10 @@ const EditAd = () => {
     age: "",
     category: "",
     workType: "",
-
     country: "",
     state: "",
     city: "",
     area: "",
-
     ethnicity: "",
     nationality: "",
     hair: "",
@@ -72,11 +169,9 @@ const EditAd = () => {
     bodyType: "",
     appearance: "",
     profileType: "",
-
     services: "",
     attentionTo: "",
     placeOfService: "",
-
     phone: "",
     whatsapp: "",
     telegram: "",
@@ -84,91 +179,73 @@ const EditAd = () => {
   });
 
   const [existingImages, setExistingImages] = useState([]);
-  const [originalImages, setOriginalImages] = useState([]);
   const [newImages, setNewImages] = useState([]);
-  const [previewUrls, setPreviewUrls] = useState([]);
-  const [locationSuggestions, setLocationSuggestions] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  const totalImages = existingImages.length + newImages.length;
+  const [locationSuggestions, setLocationSuggestions] = useState([]);
+  const [locationLoading, setLocationLoading] = useState(false);
 
-  const parseList = (value) =>
-    value
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean);
+  const [openMultiDropdown, setOpenMultiDropdown] =
+    useState(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (!event.target.closest("[data-multi-dropdown]")) {
+        setOpenMultiDropdown(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, []);
+
+  const inputClass =
+    "w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-white outline-none transition focus:border-zinc-500 disabled:cursor-not-allowed disabled:opacity-50";
+
+  const labelClass =
+    "mb-2 block text-sm font-medium text-zinc-300";
+
+  const sectionClass =
+    "rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 sm:p-6";
+
+
 
   const listToString = (value) =>
-    Array.isArray(value) ? value.join(", ") : "";
+    parseList(value).join(", ");
 
-  const fetchAd = async () => {
-    try {
-      setLoading(true);
-      setError("");
+  const getMultiOptions = (options, value) => [
+    ...new Set([
+      ...parseList(value),
+      ...options,
+    ]),
+  ];
 
-      const response = await getAdById(id);
-      const ad = response.data?.data;
+  const toggleMultiValue = (field, value) => {
+    setForm((previous) => {
+      const currentValues = parseList(previous[field]);
 
-      if (!ad) {
-        setError("Ad not found.");
-        return;
-      }
+      const nextValues = currentValues.includes(value)
+        ? currentValues.filter(
+            (item) => item !== value
+          )
+        : [...currentValues, value];
 
-      setForm({
-        title: ad.title || "",
-        description: ad.description || "",
-        age: ad.age || "",
-        category: ad.category || "",
-        workType: ad.workType || "",
+      return {
+        ...previous,
+        [field]: nextValues.join(", "),
+      };
+    });
 
-        country: ad.location?.country || "",
-        state: ad.location?.state || "",
-        city: ad.location?.city || "",
-        area: ad.location?.area || "",
-
-        ethnicity: ad.profile?.ethnicity || "",
-        nationality: ad.profile?.nationality || "",
-        hair: ad.profile?.hair || "",
-        breast: ad.profile?.breast || "",
-        bodyType: ad.profile?.bodyType || "",
-        appearance: ad.profile?.appearance || "",
-        profileType: ad.profile?.profileType || "",
-
-        services: listToString(ad.services),
-        attentionTo: listToString(ad.attentionTo),
-        placeOfService: listToString(ad.placeOfService),
-
-        phone: ad.contact?.phone || "",
-        whatsapp: ad.contact?.whatsapp || "",
-        telegram: ad.contact?.telegram || "",
-        arattai: ad.contact?.arattai || "",
-      });
-
-      const images = ad.images || [];
-
-      setExistingImages(images);
-      setOriginalImages(images);
-    } catch (error) {
-      console.error("Failed to fetch ad:", error);
-
-      setError(error.response?.data?.message || "Unable to load this ad.");
-    } finally {
-      setLoading(false);
-    }
+    setError("");
   };
-
-  useEffect(() => {
-    fetchAd();
-  }, [id]);
-
-  useEffect(() => {
-    return () => {
-      previewUrls.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, [previewUrls]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -179,293 +256,426 @@ const EditAd = () => {
     }));
 
     setError("");
+    setSuccess("");
   };
 
-  const handleCityChange = async (event) => {
-    const value = event.target.value;
+  /*
+   * LOAD AD
+   */
+  useEffect(() => {
+    const loadAd = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await getAdById(id);
+
+        const ad =
+          response?.data?.data ||
+          response?.data?.ad ||
+          response?.data;
+
+        if (!ad) {
+          throw new Error("Advertisement not found.");
+        }
+
+        const location =
+          ad.location || {};
+
+        const contact =
+          ad.contact || {};
+
+        setForm({
+          title: ad.title || "",
+          description: ad.description || "",
+          age: ad.age ?? "",
+          category: ad.category || "",
+          workType: ad.workType || "",
+
+          country: location.country || "",
+          state: location.state || "",
+          city: location.city || "",
+          area: location.area || "",
+
+          ethnicity: ad.ethnicity || "",
+          nationality: ad.nationality || "",
+          hair: ad.hair || "",
+          breast: ad.breast || "",
+          bodyType: ad.bodyType || "",
+          appearance: ad.appearance || "",
+          profileType: ad.profileType || "",
+
+          services: listToString(ad.services),
+          attentionTo: listToString(ad.attentionTo),
+          placeOfService: listToString(
+            ad.placeOfService
+          ),
+
+          phone:
+            contact.phone ??
+            ad.phone ??
+            "",
+          whatsapp:
+            contact.whatsapp ??
+            ad.whatsapp ??
+            "",
+          telegram:
+            contact.telegram ??
+            ad.telegram ??
+            "",
+          arattai:
+            contact.arattai ??
+            ad.arattai ??
+            "",
+        });
+
+        setExistingImages(
+          Array.isArray(ad.images)
+            ? ad.images
+            : []
+        );
+      } catch (error) {
+        console.error(
+          "Load ad error:",
+          error
+        );
+
+        setError(
+          error?.response?.data?.message ||
+            error?.message ||
+            "Failed to load advertisement."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (id) {
+      loadAd();
+    }
+  }, [id]);
+
+  /*
+   * LOCATION API SEARCH
+   */
+  useEffect(() => {
+    const query =
+      typeof form.city === "string"
+        ? form.city.trim()
+        : "";
+
+    if (query.length < 2) {
+      setLocationSuggestions([]);
+      setLocationLoading(false);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      try {
+        setLocationLoading(true);
+
+        const response =
+          await searchLocations(query);
+
+        setLocationSuggestions(
+          Array.isArray(response.data?.data)
+            ? response.data.data
+            : []
+        );
+      } catch (error) {
+        console.error(
+          "Location search error:",
+          error
+        );
+
+        setLocationSuggestions([]);
+      } finally {
+        setLocationLoading(false);
+      }
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [form.city]);
+
+  const handleLocationInput = (value) => {
+    if (
+      typeof value === "object" &&
+      value !== null
+    ) {
+      handleLocationSelect(value);
+      return;
+    }
 
     setForm((previous) => ({
       ...previous,
       city: value,
       state: "",
       country: "",
-    }));
-
-    setError("");
-
-    if (!value.trim()) {
-      setLocationSuggestions([]);
-      return;
-    }
-
-    try {
-      const response = await searchLocations(value.trim());
-
-      const suggestions = response.data?.data || response.data?.locations || [];
-
-      setLocationSuggestions(Array.isArray(suggestions) ? suggestions : []);
-    } catch (error) {
-      console.error("Location search failed:", error);
-      setLocationSuggestions([]);
-    }
-  };
-
-  const handleLocationSelect = (location) => {
-    setForm((previous) => ({
-      ...previous,
-      city: location.city || "",
-      state: location.state || "",
-      country: location.country || "India",
-      area: location.area || previous.area,
+      area: "",
     }));
 
     setLocationSuggestions([]);
     setError("");
   };
 
-  const handleImages = (event) => {
-    const selectedFiles = Array.from(event.target.files || []);
+  const handleLocationSelect = (location) => {
+    setForm((previous) => ({
+      ...previous,
+      country: location.country || "",
+      state: location.state || "",
+      city: location.city || "",
+      area: location.area || "",
+    }));
 
-    event.target.value = "";
+    setLocationSuggestions([]);
     setError("");
-
-    if (!selectedFiles.length) {
-      return;
-    }
-
-    if (totalImages + selectedFiles.length > 5) {
-      setError(
-        `You can have a maximum of 5 images. You can add ${
-          5 - totalImages
-        } more.`,
-      );
-      return;
-    }
-
-    const invalidFile = selectedFiles.find(
-      (file) => !file.type.startsWith("image/"),
-    );
-
-    if (invalidFile) {
-      setError("Only image files are allowed.");
-      return;
-    }
-
-    const oversizedFile = selectedFiles.find(
-      (file) => file.size > 5 * 1024 * 1024,
-    );
-
-    if (oversizedFile) {
-      setError("Each image must be smaller than 5MB.");
-      return;
-    }
-
-    const urls = selectedFiles.map((file) => URL.createObjectURL(file));
-
-    setNewImages((previous) => [...previous, ...selectedFiles]);
-    setPreviewUrls((previous) => [...previous, ...urls]);
   };
 
-  const removeExistingImage = (publicId) => {
-    if (existingImages.length <= 1 && !newImages.length) {
-      setError("At least one image is required.");
-      return;
-    }
-
-    setExistingImages((previous) =>
-      previous.filter((image) => image.publicId !== publicId),
+  /*
+   * IMAGE HANDLERS
+   */
+  const handleNewImages = (event) => {
+    const files = Array.from(
+      event.target.files || []
     );
 
-    setError("");
+    if (!files.length) return;
+
+    setNewImages((previous) => [
+      ...previous,
+      ...files,
+    ]);
+
+    event.target.value = "";
+  };
+
+  const removeExistingImage = (index) => {
+    setExistingImages((previous) =>
+      previous.filter(
+        (_, imageIndex) =>
+          imageIndex !== index
+      )
+    );
   };
 
   const removeNewImage = (index) => {
-    const url = previewUrls[index];
-
-    if (url) {
-      URL.revokeObjectURL(url);
-    }
-
-    setNewImages((previous) => previous.filter((_, i) => i !== index));
-
-    setPreviewUrls((previous) => previous.filter((_, i) => i !== index));
-
-    setError("");
+    setNewImages((previous) =>
+      previous.filter(
+        (_, imageIndex) =>
+          imageIndex !== index
+      )
+    );
   };
 
+  /*
+   * VALIDATION
+   */
   const validateForm = () => {
     if (!form.title.trim()) {
       return "Title is required.";
-    }
-
-    if (form.title.trim().length < 3) {
-      return "Title must be at least 3 characters.";
     }
 
     if (!form.description.trim()) {
       return "Description is required.";
     }
 
-    if (form.description.trim().length > 2000) {
-      return "Description cannot exceed 2000 characters.";
-    }
-
     if (!form.age) {
       return "Age is required.";
     }
 
-    const age = Number(form.age);
-
-    if (!Number.isInteger(age) || age < 18 || age > 100) {
-      return "Age must be between 18 and 100.";
+    if (Number(form.age) < 18) {
+      return "Age must be at least 18.";
     }
 
     if (!form.category) {
-      return "Please select a category.";
+      return "Category is required.";
     }
 
     if (!form.workType) {
-      return "Please select a work type.";
-    }
-
-    if (!form.country.trim()) {
-      return "Country is required.";
-    }
-
-    if (!form.state.trim()) {
-      return "State is required.";
-    }
-
-    if (!form.city.trim()) {
-      return "City is required.";
+      return "Work type is required.";
     }
 
     if (
-      !form.phone.trim() &&
-      !form.whatsapp.trim() &&
-      !form.telegram.trim() &&
-      !form.arattai.trim()
+      !form.country ||
+      !form.state ||
+      !form.city
     ) {
-      return "At least one contact method is required.";
-    }
-
-    if (totalImages === 0) {
-      return "Please keep at least one image.";
+      return "Please select a valid location from the suggestions.";
     }
 
     return "";
   };
 
+  /*
+   * SUBMIT
+   */
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    const validationError = validateForm();
+    const validationError =
+      validateForm();
 
     if (validationError) {
       setError(validationError);
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
       return;
     }
 
     try {
       setSaving(true);
       setError("");
+      setSuccess("");
 
       const formData = new FormData();
 
-      formData.append("title", form.title.trim());
+      formData.append(
+        "title",
+        form.title.trim()
+      );
 
-      formData.append("description", form.description.trim());
+      formData.append(
+        "description",
+        form.description.trim()
+      );
 
-      formData.append("age", String(Number(form.age)));
+      formData.append(
+        "age",
+        form.age
+      );
 
-      formData.append("category", form.category);
+      formData.append(
+        "category",
+        form.category
+      );
 
-      formData.append("workType", form.workType);
+      formData.append(
+        "workType",
+        form.workType
+      );
 
       formData.append(
         "location",
         JSON.stringify({
-          country: form.country.trim(),
-          state: form.state.trim(),
-          city: form.city.trim(),
-          area: form.area.trim() || null,
-        }),
+          country: form.country,
+          state: form.state,
+          city: form.city,
+          area:
+            form.area.trim() || null,
+        })
       );
 
       formData.append(
-        "profile",
-        JSON.stringify({
-          ethnicity: form.ethnicity.trim() || null,
-          nationality: form.nationality.trim() || null,
-          hair: form.hair.trim() || null,
-          breast: form.breast.trim() || null,
-          bodyType: form.bodyType.trim() || null,
-          appearance: form.appearance.trim() || null,
-          profileType: form.profileType.trim() || null,
-        }),
+        "ethnicity",
+        form.ethnicity
       );
 
-      formData.append("services", JSON.stringify(parseList(form.services)));
+      formData.append(
+        "nationality",
+        form.nationality
+      );
+
+      formData.append(
+        "hair",
+        form.hair
+      );
+
+      formData.append(
+        "breast",
+        form.breast
+      );
+
+      formData.append(
+        "bodyType",
+        form.bodyType
+      );
+
+      formData.append(
+        "appearance",
+        form.appearance
+      );
+
+      formData.append(
+        "profileType",
+        form.profileType
+      );
+
+      formData.append(
+        "services",
+        JSON.stringify(
+          parseList(form.services)
+        )
+      );
 
       formData.append(
         "attentionTo",
-        JSON.stringify(parseList(form.attentionTo)),
+        JSON.stringify(
+          parseList(
+            form.attentionTo
+          )
+        )
       );
 
       formData.append(
         "placeOfService",
-        JSON.stringify(parseList(form.placeOfService)),
+        JSON.stringify(
+          parseList(
+            form.placeOfService
+          )
+        )
       );
 
       formData.append(
-        "contact",
-        JSON.stringify({
-          phone: form.phone.trim() || null,
-          whatsapp: form.whatsapp.trim() || null,
-          telegram: form.telegram.trim() || null,
-          arattai: form.arattai.trim() || null,
-        }),
+        "phone",
+        form.phone.trim()
       );
 
-      const currentPublicIds = existingImages.map((image) => image.publicId);
+      formData.append(
+        "whatsapp",
+        form.whatsapp.trim()
+      );
 
-      const removeImages = originalImages
-        .filter((image) => !currentPublicIds.includes(image.publicId))
-        .map((image) => ({
-          publicId: image.publicId,
-        }));
+      formData.append(
+        "telegram",
+        form.telegram.trim()
+      );
 
-      formData.append("removeImages", JSON.stringify(removeImages));
+      formData.append(
+        "arattai",
+        form.arattai.trim()
+      );
+
+      formData.append(
+        "existingImages",
+        JSON.stringify(
+          existingImages
+        )
+      );
 
       newImages.forEach((image) => {
-        formData.append("images", image);
+        formData.append(
+          "images",
+          image
+        );
       });
 
-      const response = await updateAd(id, formData);
-      const updatedAd = response.data?.data;
+      await updateAd(id, formData);
 
-      if (updatedAd?._id) {
-        navigate(`/ads/${updatedAd._id}`, {
-          replace: true,
-        });
-      } else {
-        navigate("/my-ads", {
-          replace: true,
-        });
-      }
+      setSuccess(
+        "Advertisement updated successfully."
+      );
+
+      setTimeout(() => {
+        navigate("/my-ads");
+      }, 800);
     } catch (error) {
-      console.error("Update ad error:", error);
+      console.error(
+        "Update ad error:",
+        error
+      );
 
-      setError(error.response?.data?.message || "Unable to update this ad.");
-
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
+      setError(
+        error?.response?.data?.message ||
+          "Failed to update advertisement. Please try again."
+      );
     } finally {
       setSaving(false);
     }
@@ -473,686 +683,992 @@ const EditAd = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#09090b] px-5 py-8 text-white sm:px-8">
-        <div className="mx-auto max-w-5xl animate-pulse">
-          <div className="h-5 w-28 rounded bg-white/5" />
-
-          <div className="mt-10 h-8 w-64 rounded bg-white/5" />
-          <div className="mt-3 h-4 w-96 max-w-full rounded bg-white/5" />
-
-          <div className="mt-8 space-y-6">
-            {[1, 2, 3, 4, 5].map((item) => (
-              <div
-                key={item}
-                className="h-48 rounded-2xl border border-white/5 bg-[#111114]"
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error && !form.title) {
-    return (
-      <div className="min-h-screen bg-[#09090b] px-5 py-10 text-white sm:px-8">
-        <div className="mx-auto max-w-4xl">
-          <button
-            type="button"
-            onClick={() => navigate("/my-ads")}
-            className="flex items-center gap-2 text-sm text-zinc-400 transition hover:text-white"
-          >
-            <ArrowLeft size={18} />
-            Back to My Ads
-          </button>
-
-          <div className="mt-10 rounded-2xl border border-red-500/20 bg-red-500/10 p-5 text-sm text-red-300">
-            {error}
-          </div>
+      <div className="flex min-h-screen items-center justify-center bg-black text-white">
+        <div className="flex items-center gap-3 text-zinc-400">
+          <Loader2
+            size={20}
+            className="animate-spin"
+          />
+          Loading advertisement...
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-white">
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#09090b]/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 sm:px-8">
-          <button
-            type="button"
-            onClick={() => navigate("/my-ads")}
-            disabled={saving}
-            className="group flex items-center gap-2 rounded-lg py-2 text-sm font-medium text-zinc-400 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <ArrowLeft
-              size={18}
-              className="transition-transform group-hover:-translate-x-0.5"
-            />
-            <span>Back to My Ads</span>
-          </button>
+    <div className="min-h-screen bg-black text-white">
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
 
-          <div className="hidden text-right sm:block">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
-              Manage listing
-            </p>
+        {/* BACK */}
+        <button
+          type="button"
+          onClick={() =>
+            navigate(-1)
+          }
+          className="mb-6 flex items-center gap-2 text-sm text-zinc-400 transition hover:text-white"
+        >
+          <ArrowLeft size={18} />
+          Back
+        </button>
 
-            <p className="mt-0.5 text-sm font-semibold text-white">Edit Ad</p>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-5xl px-5 py-8 sm:px-8 lg:py-12">
+        {/* HEADER */}
         <div className="mb-8">
-          <div className="flex flex-wrap items-center gap-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-400">
-                Manage listing
-              </p>
+          <h1 className="text-2xl font-bold">
+            Edit Advertisement
+          </h1>
 
-              <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-                Edit your advertisement
-              </h1>
-
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-500">
-                Update your listing information, contacts and images. Changes
-                will be visible immediately after saving.
-              </p>
-            </div>
-          </div>
+          <p className="mt-2 text-sm text-zinc-500">
+            Update your listing details.
+          </p>
         </div>
 
+        {/* ERROR */}
         {error && (
-          <div
-            role="alert"
-            className="mb-6 flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300"
-          >
-            <div className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-red-400" />
-            <span>{error}</span>
+          <div className="mb-6 rounded-xl border border-red-900 bg-red-950/40 px-4 py-3 text-sm text-red-400">
+            {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <section className={sectionClass}>
-            <div className="mb-6">
-              <h2 className="text-lg font-semibold">Basic Information</h2>
-
-              <p className="mt-1 text-xs text-zinc-500">
-                Update the main information shown on your listing.
-              </p>
+        {/* SUCCESS */}
+        {success && (
+          <div className="mb-6 rounded-xl border border-green-900 bg-green-950/40 px-4 py-3 text-sm text-green-400">
+            <div className="flex items-center gap-2">
+              <Check size={18} />
+              {success}
             </div>
+          </div>
+        )}
 
-            <div className="space-y-5">
-              <div>
-                <label htmlFor="title" className={labelClass}>
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-6"
+        >
+
+          {/* BASIC INFORMATION */}
+          <section
+            className={sectionClass}
+          >
+            <h2 className="mb-6 text-lg font-semibold">
+              Basic Information
+            </h2>
+
+            <div className="grid gap-5 sm:grid-cols-2">
+
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="title"
+                  className={labelClass}
+                >
                   Title
                 </label>
 
                 <input
                   id="title"
                   name="title"
+                  type="text"
                   value={form.title}
                   onChange={handleChange}
-                  maxLength={100}
                   className={inputClass}
-                  placeholder="Enter ad title"
                   disabled={saving}
                 />
-
-                <div className="mt-1 flex justify-end text-xs text-zinc-600">
-                  {form.title.length}/100
-                </div>
               </div>
 
-              <div>
-                <label htmlFor="description" className={labelClass}>
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="description"
+                  className={labelClass}
+                >
                   Description
                 </label>
 
                 <textarea
                   id="description"
                   name="description"
-                  value={form.description}
+                  value={
+                    form.description
+                  }
                   onChange={handleChange}
-                  maxLength={2000}
-                  rows={7}
-                  className={`${inputClass} resize-none`}
-                  placeholder="Describe your listing..."
+                  rows={5}
+                  className={inputClass}
                   disabled={saving}
                 />
-
-                <div className="mt-1 flex justify-end text-xs text-zinc-600">
-                  {form.description.length}/2000
-                </div>
               </div>
 
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                <div>
-                  <label htmlFor="age" className={labelClass}>
-                    Age
-                  </label>
+              {/* AGE = NORMAL INPUT */}
+              <div>
+                <label
+                  htmlFor="age"
+                  className={labelClass}
+                >
+                  Age
+                </label>
 
-                  <input
-                    id="age"
-                    name="age"
-                    type="number"
-                    min="18"
-                    max="100"
-                    value={form.age}
-                    onChange={handleChange}
-                    className={inputClass}
-                    disabled={saving}
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="category" className={labelClass}>
-                    Category
-                  </label>
-
-                  <select
-                    id="category"
-                    name="category"
-                    value={form.category}
-                    onChange={handleChange}
-                    className={selectClass}
-                    disabled={saving}
-                  >
-                    <option value="" className="bg-[#111114] text-zinc-500">Select category</option>
-
-                    {categories.map((category) => (
-                      <option key={category} value={category} className="bg-[#111114] text-white">
-                        {category}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="workType" className={labelClass}>
-                    Work Type
-                  </label>
-
-                  <select
-                    id="workType"
-                    name="workType"
-                    value={form.workType}
-                    onChange={handleChange}
-                    className={selectClass}
-                    disabled={saving}
-                  >
-                    <option value="" className="bg-[#111114] text-zinc-500">Select type</option>
-
-                    {workTypes.map((type) => (
-                      <option key={type} value={type} className="bg-[#111114] text-white">
-                        {type}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <input
+                  id="age"
+                  name="age"
+                  type="number"
+                  min="18"
+                  value={form.age}
+                  onChange={handleChange}
+                  placeholder="Enter age"
+                  className={inputClass}
+                  disabled={saving}
+                />
               </div>
+
+              {/* CATEGORY */}
+              <div>
+                <label
+                  htmlFor="category"
+                  className={labelClass}
+                >
+                  Category
+                </label>
+
+                <select
+                  id="category"
+                  name="category"
+                  value={
+                    form.category
+                  }
+                  onChange={handleChange}
+                  className={inputClass}
+                  disabled={saving}
+                >
+                  <option value="">
+                    Select category
+                  </option>
+
+                  {categories.map(
+                    (option) => (
+                      <option
+                        key={option}
+                        value={option}
+                      >
+                        {option}
+                      </option>
+                    )
+                  )}
+                </select>
+              </div>
+
+              {/* WORK TYPE */}
+              <div>
+                <label
+                  htmlFor="workType"
+                  className={labelClass}
+                >
+                  Work Type
+                </label>
+
+                <select
+                  id="workType"
+                  name="workType"
+                  value={
+                    form.workType
+                  }
+                  onChange={handleChange}
+                  className={inputClass}
+                  disabled={saving}
+                >
+                  <option value="">
+                    Select work type
+                  </option>
+
+                  {workTypes.map(
+                    (option) => (
+                      <option
+                        key={option}
+                        value={option}
+                      >
+                        {option}
+                      </option>
+                    )
+                  )}
+                </select>
+              </div>
+
             </div>
           </section>
 
-          <section className={sectionClass}>
+          {/* LOCATION */}
+          <section
+            className={sectionClass}
+          >
             <div className="mb-6">
               <div className="flex items-center gap-2">
-                <MapPin size={18} className="text-violet-400" />
+                <MapPin size={19} />
 
-                <h2 className="text-lg font-semibold">Location</h2>
+                <h2 className="text-lg font-semibold">
+                  Location
+                </h2>
               </div>
 
               <p className="mt-1 text-xs text-zinc-500">
-                Make sure your location is accurate for better discovery.
+                Search any city, area, state or country and select a location from the suggestions.
               </p>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label htmlFor="country" className={labelClass}>
-                  Country
-                </label>
+            <div className="space-y-5">
 
-                <input
-                  id="country"
-                  name="country"
-                  value={form.country}
-                  onChange={handleChange}
-                  className={inputClass}
-                  placeholder="India"
-                  disabled={saving}
-                />
-              </div>
+              <SuggestionInput
+                label="Location"
+                required
+                value={form.city}
+                onChange={
+                  handleLocationInput
+                }
+                suggestions={
+                  locationSuggestions
+                }
+                placeholder="Search city, area, state or country..."
+                loading={
+                  locationLoading
+                }
+              />
 
-              <div>
-                <label htmlFor="state" className={labelClass}>
-                  State
-                </label>
+              {form.country &&
+                form.state &&
+                form.city && (
+                  <div className="grid gap-5 sm:grid-cols-3">
 
-                <input
-                  id="state"
-                  name="state"
-                  value={form.state}
-                  onChange={handleChange}
-                  className={inputClass}
-                  placeholder="West Bengal"
-                  disabled={saving}
-                />
-              </div>
-
-              <div className="relative">
-                <label htmlFor="city" className={labelClass}>
-                  City
-                </label>
-
-                <input
-                  id="city"
-                  name="city"
-                  value={form.city}
-                  onChange={handleCityChange}
-                  autoComplete="off"
-                  className={inputClass}
-                  placeholder="Kolkata"
-                  disabled={saving}
-                />
-
-                {locationSuggestions.length > 0 && (
-                  <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-60 overflow-y-auto rounded-xl border border-white/10 bg-[#18181c] p-1 shadow-2xl">
-                    {locationSuggestions.map((location, index) => (
-                      <button
-                        key={`${location.city}-${location.state}-${index}`}
-                        type="button"
-                        onClick={() => handleLocationSelect(location)}
-                        className="flex w-full items-start gap-3 rounded-lg px-3 py-3 text-left transition hover:bg-white/5"
+                    <div>
+                      <label
+                        className={
+                          labelClass
+                        }
                       >
-                        <MapPin
-                          size={16}
-                          className="mt-0.5 shrink-0 text-violet-400"
-                        />
+                        Country
+                      </label>
 
-                        <span>
-                          <span className="block text-sm font-medium text-white">
-                            {location.city}
-                          </span>
+                      <input
+                        value={
+                          form.country
+                        }
+                        readOnly
+                        className={`${inputClass} text-zinc-400`}
+                      />
+                    </div>
 
-                          <span className="text-xs text-zinc-500">
-                            {[location.area, location.state, location.country]
-                              .filter(Boolean)
-                              .join(", ")}
-                          </span>
-                        </span>
-                      </button>
-                    ))}
+                    <div>
+                      <label
+                        className={
+                          labelClass
+                        }
+                      >
+                        State
+                      </label>
+
+                      <input
+                        value={
+                          form.state
+                        }
+                        readOnly
+                        className={`${inputClass} text-zinc-400`}
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        className={
+                          labelClass
+                        }
+                      >
+                        City
+                      </label>
+
+                      <input
+                        value={
+                          form.city
+                        }
+                        readOnly
+                        className={`${inputClass} text-zinc-400`}
+                      />
+                    </div>
+
                   </div>
                 )}
-              </div>
 
+              {/* AREA OPTIONAL */}
               <div>
-                <label htmlFor="area" className={labelClass}>
-                  Area
+                <label
+                  htmlFor="area"
+                  className={labelClass}
+                >
+                  Area{" "}
+                  <span className="text-zinc-600">
+                    (optional)
+                  </span>
                 </label>
 
                 <input
                   id="area"
                   name="area"
+                  type="text"
                   value={form.area}
                   onChange={handleChange}
-                  className={inputClass}
                   placeholder="Area / locality"
+                  className={inputClass}
                   disabled={saving}
                 />
               </div>
+
             </div>
           </section>
 
-          <section className={sectionClass}>
-            <div className="mb-6">
-              <h2 className="text-lg font-semibold">Profile Details</h2>
-
-              <p className="mt-1 text-xs text-zinc-500">
-                Keep your profile attributes accurate.
-              </p>
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              <div>
-                <label className={labelClass}>Profile Type</label>
-
-                <select
-                  name="profileType"
-                  value={form.profileType}
-                  onChange={handleChange}
-                  className={selectClass}
-                  disabled={saving}
-                >
-                  <option value="" className="bg-[#111114] text-zinc-500">Select profile type</option>
-
-                  {profileTypes.map((type) => (
-                    <option key={type} value={type} className="bg-[#111114] text-white">
-                      {type}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className={labelClass}>Nationality</label>
-
-                <input
-                  name="nationality"
-                  value={form.nationality}
-                  onChange={handleChange}
-                  className={inputClass}
-                  disabled={saving}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Ethnicity</label>
-
-                <input
-                  name="ethnicity"
-                  value={form.ethnicity}
-                  onChange={handleChange}
-                  className={inputClass}
-                  disabled={saving}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Hair</label>
-
-                <select
-                  name="hair"
-                  value={form.hair}
-                  onChange={handleChange}
-                  className={selectClass}
-                  disabled={saving}
-                >
-                  <option value="" className="bg-[#111114] text-zinc-500">Select hair</option>
-
-                  {hairTypes.map((type) => (
-                    <option key={type} value={type} className="bg-[#111114] text-white">
-                      {type}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className={labelClass}>Body Type</label>
-
-                <select
-                  name="bodyType"
-                  value={form.bodyType}
-                  onChange={handleChange}
-                  className={selectClass}
-                  disabled={saving}
-                >
-                  <option value="" className="bg-[#111114] text-zinc-500">Select body type</option>
-
-                  {bodyTypes.map((type) => (
-                    <option key={type} value={type} className="bg-[#111114] text-white">
-                      {type}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className={labelClass}>Breast</label>
-
-                <input
-                  name="breast"
-                  value={form.breast}
-                  onChange={handleChange}
-                  className={inputClass}
-                  disabled={saving}
-                />
-              </div>
-
-              <div className="sm:col-span-2 lg:col-span-3">
-                <label className={labelClass}>Appearance</label>
-
-                <input
-                  name="appearance"
-                  value={form.appearance}
-                  onChange={handleChange}
-                  className={inputClass}
-                  placeholder="Describe appearance"
-                  disabled={saving}
-                />
-              </div>
-            </div>
-          </section>
-
-          <section className={sectionClass}>
-            <div className="mb-6">
-              <h2 className="text-lg font-semibold">Listing Details</h2>
-
-              <p className="mt-1 text-xs text-zinc-500">
-                Separate multiple values with commas.
-              </p>
-            </div>
-
-            <div className="space-y-5">
-              <div>
-                <label className={labelClass}>Services</label>
-
-                <input
-                  name="services"
-                  value={form.services}
-                  onChange={handleChange}
-                  className={inputClass}
-                  placeholder="Service 1, Service 2, Service 3"
-                  disabled={saving}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Attention To</label>
-
-                <input
-                  name="attentionTo"
-                  value={form.attentionTo}
-                  onChange={handleChange}
-                  className={inputClass}
-                  placeholder="Option 1, Option 2"
-                  disabled={saving}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Place Of Service</label>
-
-                <input
-                  name="placeOfService"
-                  value={form.placeOfService}
-                  onChange={handleChange}
-                  className={inputClass}
-                  placeholder="Hotel, Home, Office"
-                  disabled={saving}
-                />
-              </div>
-            </div>
-          </section>
-
-          <section className={sectionClass}>
-            <div className="mb-6">
-              <h2 className="text-lg font-semibold">Contact Information</h2>
-
-              <p className="mt-1 text-xs text-zinc-500">
-                Add at least one way for interested users to contact you.
-              </p>
-            </div>
+          {/* PROFILE DETAILS */}
+          <section
+            className={sectionClass}
+          >
+            <h2 className="mb-6 text-lg font-semibold">
+              Profile Details
+            </h2>
 
             <div className="grid gap-5 sm:grid-cols-2">
-              {[
-                ["phone", "Phone", "+919876543210"],
-                ["whatsapp", "WhatsApp", "+919876543210"],
-                ["telegram", "Telegram", "@username"],
-                ["arattai", "Arattai", "@username"],
-              ].map(([name, label, placeholder]) => (
-                <div key={name}>
-                  <label htmlFor={name} className={labelClass}>
-                    {label}
-                  </label>
 
-                  <input
-                    id={name}
-                    name={name}
-                    value={form[name]}
-                    onChange={handleChange}
-                    placeholder={placeholder}
-                    className={inputClass}
-                    disabled={saving}
-                  />
-                </div>
-              ))}
+              <SelectField
+                label="Ethnicity"
+                name="ethnicity"
+                value={
+                  form.ethnicity
+                }
+                options={
+                  ethnicityOptions
+                }
+                onChange={
+                  handleChange
+                }
+                disabled={saving}
+              />
+
+              <SelectField
+                label="Nationality"
+                name="nationality"
+                value={
+                  form.nationality
+                }
+                options={
+                  nationalityOptions
+                }
+                onChange={
+                  handleChange
+                }
+                disabled={saving}
+              />
+
+              <SelectField
+                label="Hair"
+                name="hair"
+                value={form.hair}
+                options={
+                  hairTypes
+                }
+                onChange={
+                  handleChange
+                }
+                disabled={saving}
+              />
+
+              <SelectField
+                label="Breast"
+                name="breast"
+                value={
+                  form.breast
+                }
+                options={
+                  breastTypes
+                }
+                onChange={
+                  handleChange
+                }
+                disabled={saving}
+              />
+
+              <SelectField
+                label="Body Type"
+                name="bodyType"
+                value={
+                  form.bodyType
+                }
+                options={
+                  bodyTypes
+                }
+                onChange={
+                  handleChange
+                }
+                disabled={saving}
+              />
+
+              <SelectField
+                label="Appearance"
+                name="appearance"
+                value={
+                  form.appearance
+                }
+                options={
+                  appearanceOptions
+                }
+                onChange={
+                  handleChange
+                }
+                disabled={saving}
+              />
+
+              <SelectField
+                label="Profile Type"
+                name="profileType"
+                value={
+                  form.profileType
+                }
+                options={
+                  profileTypes
+                }
+                onChange={
+                  handleChange
+                }
+                disabled={saving}
+              />
+
             </div>
           </section>
 
-          <section className={sectionClass}>
-            <div className="mb-6 flex items-start justify-between gap-4">
-              <div>
-                <h2 className="text-lg font-semibold">Images</h2>
+          {/* LISTING DETAILS */}
+          <section
+            className={sectionClass}
+          >
+            <h2 className="mb-6 text-lg font-semibold">
+              Listing Details
+            </h2>
 
-                <p className="mt-1 text-xs text-zinc-500">
-                  Maximum 5 images · 5MB each
-                </p>
-              </div>
+            <div className="grid gap-5 sm:grid-cols-3">
 
-              <span className="shrink-0 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-400">
-                {totalImages}/5
-              </span>
+              <MultiSelectDropdown
+                label="Services"
+                value={
+                  form.services
+                }
+                options={
+                  getMultiOptions(
+                    serviceOptions,
+                    form.services
+                  )
+                }
+                open={
+                  openMultiDropdown ===
+                  "services"
+                }
+                onOpen={() =>
+                  setOpenMultiDropdown(
+                    openMultiDropdown ===
+                      "services"
+                      ? null
+                      : "services"
+                  )
+                }
+                onToggle={(
+                  value
+                ) =>
+                  toggleMultiValue(
+                    "services",
+                    value
+                  )
+                }
+              />
+
+              <MultiSelectDropdown
+                label="Attention To"
+                value={
+                  form.attentionTo
+                }
+                options={
+                  getMultiOptions(
+                    attentionOptions,
+                    form.attentionTo
+                  )
+                }
+                open={
+                  openMultiDropdown ===
+                  "attentionTo"
+                }
+                onOpen={() =>
+                  setOpenMultiDropdown(
+                    openMultiDropdown ===
+                      "attentionTo"
+                      ? null
+                      : "attentionTo"
+                  )
+                }
+                onToggle={(
+                  value
+                ) =>
+                  toggleMultiValue(
+                    "attentionTo",
+                    value
+                  )
+                }
+              />
+
+              <MultiSelectDropdown
+                label="Place Of Service"
+                value={
+                  form.placeOfService
+                }
+                options={
+                  getMultiOptions(
+                    placeOfServiceOptions,
+                    form.placeOfService
+                  )
+                }
+                open={
+                  openMultiDropdown ===
+                  "placeOfService"
+                }
+                onOpen={() =>
+                  setOpenMultiDropdown(
+                    openMultiDropdown ===
+                      "placeOfService"
+                      ? null
+                      : "placeOfService"
+                  )
+                }
+                onToggle={(
+                  value
+                ) =>
+                  toggleMultiValue(
+                    "placeOfService",
+                    value
+                  )
+                }
+              />
+
             </div>
-
-            {totalImages > 0 && (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-                {existingImages.map((image, index) => (
-                  <div
-                    key={image.publicId}
-                    className="group relative aspect-square overflow-hidden rounded-xl border border-white/10 bg-black"
-                  >
-                    <img
-                      src={image.url}
-                      alt={`Listing image ${index + 1}`}
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                      loading="lazy"
-                    />
-
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10 opacity-0 transition group-hover:opacity-100" />
-
-                    {index === 0 && (
-                      <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-black/75 px-2 py-1 text-[9px] font-bold text-white backdrop-blur-sm">
-                        <Check size={10} />
-                        COVER
-                      </span>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => removeExistingImage(image.publicId)}
-                      disabled={saving}
-                      className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/80 text-white shadow-lg transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50 sm:opacity-0 sm:group-hover:opacity-100"
-                      aria-label="Remove image"
-                    >
-                      <X size={15} />
-                    </button>
-                  </div>
-                ))}
-
-                {previewUrls.map((url, index) => (
-                  <div
-                    key={url}
-                    className="group relative aspect-square overflow-hidden rounded-xl border border-violet-500/20 bg-black"
-                  >
-                    <img
-                      src={url}
-                      alt={`New image ${index + 1}`}
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                    />
-
-                    <div className="absolute inset-0 bg-gradient-to-t from-violet-950/40 via-transparent to-transparent" />
-
-                    <span className="absolute bottom-2 left-2 rounded-md bg-violet-600/90 px-2 py-1 text-[9px] font-bold text-white">
-                      NEW
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={() => removeNewImage(index)}
-                      disabled={saving}
-                      className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/80 text-white shadow-lg transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50 sm:opacity-0 sm:group-hover:opacity-100"
-                      aria-label="Remove new image"
-                    >
-                      <X size={15} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {totalImages < 5 && (
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={saving}
-                className="mt-5 flex w-full flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-[#09090b] px-6 py-8 transition duration-200 hover:border-violet-500/40 hover:bg-violet-500/[0.03] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/5 transition group-hover:bg-violet-500/10">
-                  <ImagePlus size={20} className="text-zinc-300" />
-                </div>
-
-                <p className="text-sm font-semibold">Add more images</p>
-
-                <p className="mt-1 text-xs text-zinc-600">
-                  PNG, JPG, WEBP · Up to 5MB
-                </p>
-              </button>
-            )}
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              multiple
-              onChange={handleImages}
-              className="hidden"
-            />
           </section>
 
-          <div className="sticky bottom-4 z-30">
-            <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#111114]/95 p-3 shadow-2xl shadow-black/40 backdrop-blur-xl sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                onClick={() => navigate("/my-ads")}
+          {/* CONTACT */}
+          <section
+            className={sectionClass}
+          >
+            <h2 className="mb-6 text-lg font-semibold">
+              Contact
+            </h2>
+
+            <div className="grid gap-5 sm:grid-cols-2">
+
+              <ContactInput
+                label="Phone"
+                name="phone"
+                value={form.phone}
+                onChange={
+                  handleChange
+                }
                 disabled={saving}
-                className="rounded-xl border border-white/10 px-6 py-3 text-sm font-semibold text-zinc-300 transition hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Cancel
-              </button>
+              />
+
+              <ContactInput
+                label="WhatsApp"
+                name="whatsapp"
+                value={
+                  form.whatsapp
+                }
+                onChange={
+                  handleChange
+                }
+                disabled={saving}
+              />
+
+              <ContactInput
+                label="Telegram"
+                name="telegram"
+                value={
+                  form.telegram
+                }
+                onChange={
+                  handleChange
+                }
+                disabled={saving}
+              />
+
+              <ContactInput
+                label="Arattai"
+                name="arattai"
+                value={
+                  form.arattai
+                }
+                onChange={
+                  handleChange
+                }
+                disabled={saving}
+              />
+
+            </div>
+          </section>
+
+          {/* IMAGES */}
+          <section
+            className={sectionClass}
+          >
+            <div className="mb-6 flex items-center justify-between">
+              <h2 className="text-lg font-semibold">
+                Images
+              </h2>
 
               <button
-                type="submit"
+                type="button"
+                onClick={() =>
+                  fileInputRef.current?.click()
+                }
                 disabled={saving}
-                className="flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-7 py-3 text-sm font-bold text-white shadow-lg shadow-violet-950/30 transition hover:bg-violet-500 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex items-center gap-2 rounded-xl border border-zinc-700 px-4 py-2 text-sm text-zinc-300 transition hover:border-zinc-500 hover:text-white disabled:opacity-50"
               >
-                {saving ? (
-                  <>
-                    <Loader2 size={17} className="animate-spin" />
-                    Saving changes...
-                  </>
-                ) : (
-                  <>
-                    <Save size={17} />
-                    Save Changes
-                  </>
+                <ImagePlus size={17} />
+                Add Images
+              </button>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                hidden
+                onChange={
+                  handleNewImages
+                }
+              />
+            </div>
+
+            {(existingImages.length >
+              0 ||
+              newImages.length >
+                0) && (
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+
+                {existingImages.map(
+                  (image, index) => {
+                    const imageUrl =
+                      typeof image ===
+                      "string"
+                        ? image
+                        : image?.url;
+
+                    return (
+                      <div
+                        key={`existing-${index}`}
+                        className="relative aspect-square overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950"
+                      >
+                        {imageUrl && (
+                          <img
+                            src={imageUrl}
+                            alt={`Existing ${
+                              index + 1
+                            }`}
+                            className="h-full w-full object-cover"
+                          />
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            removeExistingImage(
+                              index
+                            )
+                          }
+                          className="absolute right-2 top-2 rounded-full bg-black/80 p-1.5 text-white"
+                        >
+                          <X
+                            size={15}
+                          />
+                        </button>
+                      </div>
+                    );
+                  }
                 )}
-              </button>
-            </div>
+
+                {newImages.map(
+                  (image, index) => (
+                    <div
+                      key={`new-${index}`}
+                      className="relative aspect-square overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950"
+                    >
+                      <img
+                        src={URL.createObjectURL(
+                          image
+                        )}
+                        alt={`New ${
+                          index + 1
+                        }`}
+                        className="h-full w-full object-cover"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          removeNewImage(
+                            index
+                          )
+                        }
+                        className="absolute right-2 top-2 rounded-full bg-black/80 p-1.5 text-white"
+                      >
+                        <X
+                          size={15}
+                        />
+                      </button>
+                    </div>
+                  )
+                )}
+
+              </div>
+            )}
+
+          </section>
+
+          {/* SAVE */}
+          <div className="flex justify-end gap-3">
+
+            <button
+              type="button"
+              onClick={() =>
+                navigate(-1)
+              }
+              disabled={saving}
+              className="rounded-xl border border-zinc-800 px-6 py-3 text-sm font-medium text-zinc-300 transition hover:border-zinc-600 hover:text-white disabled:opacity-50"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              disabled={saving}
+              className="flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {saving ? (
+                <>
+                  <Loader2
+                    size={18}
+                    className="animate-spin"
+                  />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save size={18} />
+                  Save Changes
+                </>
+              )}
+            </button>
+
           </div>
+
         </form>
       </main>
+    </div>
+  );
+};
+
+/*
+ * NORMAL SELECT
+ */
+const SelectField = ({
+  label,
+  name,
+  value,
+  options,
+  onChange,
+  disabled,
+}) => {
+  return (
+    <div>
+      <label
+        htmlFor={name}
+        className="mb-2 block text-sm font-medium text-zinc-300"
+      >
+        {label}
+      </label>
+
+      <select
+        id={name}
+        name={name}
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+        className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-white outline-none transition focus:border-zinc-500 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <option value="">
+          Select {label}
+        </option>
+
+        {options.map(
+          (option) => (
+            <option
+              key={option}
+              value={option}
+            >
+              {option}
+            </option>
+          )
+        )}
+      </select>
+    </div>
+  );
+};
+
+/*
+ * NORMAL CONTACT INPUT
+ */
+const ContactInput = ({
+  label,
+  name,
+  value,
+  onChange,
+  disabled,
+}) => {
+  return (
+    <div>
+      <label
+        htmlFor={name}
+        className="mb-2 block text-sm font-medium text-zinc-300"
+      >
+        {label}
+      </label>
+
+      <input
+        id={name}
+        name={name}
+        type="text"
+        value={value}
+        onChange={onChange}
+        className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-white outline-none transition focus:border-zinc-500 disabled:cursor-not-allowed disabled:opacity-50"
+        disabled={disabled}
+      />
+    </div>
+  );
+};
+
+/*
+ * MULTI SELECT DROPDOWN
+ */
+const MultiSelectDropdown = ({
+  label,
+  value,
+  options,
+  open,
+  onOpen,
+  onToggle,
+}) => {
+  const selected = parseList(value);
+
+  return (
+    <div
+      className="relative"
+      data-multi-dropdown
+    >
+      <label className="mb-2 block text-sm font-medium text-zinc-300">
+        {label}
+      </label>
+
+      <button
+        type="button"
+        onClick={onOpen}
+        className={`flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl border bg-zinc-950 px-3 py-2.5 text-left text-sm outline-none transition-all duration-200 ${
+          open
+            ? "border-zinc-500 ring-2 ring-zinc-500/10"
+            : "border-zinc-800 hover:border-zinc-600"
+        }`}
+      >
+        <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
+          {selected.length > 0 ? (
+            selected.map((item) => (
+              <span
+                key={item}
+                className="inline-flex max-w-full items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1 text-xs text-zinc-200"
+              >
+                <span className="truncate">
+                  {item}
+                </span>
+
+                <span
+                  role="button"
+                  tabIndex={0}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onToggle(item);
+                  }}
+                  onKeyDown={(event) => {
+                    if (
+                      event.key === "Enter" ||
+                      event.key === " "
+                    ) {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      onToggle(item);
+                    }
+                  }}
+                  className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-700 hover:text-white"
+                  aria-label={`Remove ${item}`}
+                >
+                  <X size={11} />
+                </span>
+              </span>
+            ))
+          ) : (
+            <span className="px-1 text-zinc-500">
+              Select {label}
+            </span>
+          )}
+        </div>
+
+        <ChevronDown
+          size={17}
+          className={`ml-2 shrink-0 text-zinc-400 transition-transform duration-200 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      <div
+        className={`absolute left-0 right-0 top-full z-50 mt-2 origin-top overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 shadow-2xl transition-all duration-200 ${
+          open
+            ? "pointer-events-auto max-h-72 translate-y-0 scale-100 opacity-100"
+            : "pointer-events-none max-h-0 -translate-y-1 scale-[0.98] opacity-0"
+        }`}
+      >
+        <div className="max-h-72 overflow-y-auto p-2">
+          {options.map((option) => {
+            const checked = selected.includes(option);
+
+            return (
+              <button
+                key={option}
+                type="button"
+                onClick={() => onToggle(option)}
+                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors duration-150 ${
+                  checked
+                    ? "bg-zinc-800 text-white"
+                    : "text-zinc-300 hover:bg-zinc-900"
+                }`}
+              >
+                <span
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-all ${
+                    checked
+                      ? "border-white bg-white"
+                      : "border-zinc-600 bg-transparent"
+                  }`}
+                >
+                  {checked && (
+                    <Check
+                      size={11}
+                      className="text-black"
+                    />
+                  )}
+                </span>
+
+                <span className="flex-1">
+                  {option}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 };
