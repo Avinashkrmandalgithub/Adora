@@ -147,7 +147,7 @@ const Home = () => {
     <div className="min-h-screen overflow-x-hidden bg-[#09090b] text-white">
       <SEO
         title="Escort service and Adult meetings in India - Adora"
-        description="Discover local listings and personal escort service, call girls, male escort, transexual and adult meeting profiles across India on Adora. Browse listings by city and explore detailed profiles, locations and available information."
+        description="Discover local listings and personal escort service, call girls, male escort, transsexual and adult meeting profiles across India on Adora. Browse listings by city and explore detailed profiles, locations and available information."
       />
       {/* =========================================================
           HERO
