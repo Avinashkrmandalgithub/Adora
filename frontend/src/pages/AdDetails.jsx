@@ -437,11 +437,12 @@ const AdDetails = () => {
             <AdHeader ad={ad} />
 
             <AdDescription description={ad.description} />
+            <AdContact contact={ad.contact || {}} adTitle={ad.title} />
 
             <AdAttributes attributes={attributes} />
 
             {/* QUICK CONTACT CTA */}
-            <div className="relative overflow-hidden rounded-2xl border border-violet-500/20 bg-linear-to-br from-violet-500/12 via-white/4 to-transparent p-5 sm:p-6">
+            {/* <div className="relative overflow-hidden rounded-2xl border border-violet-500/20 bg-linear-to-br from-violet-500/12 via-white/4 to-transparent p-5 sm:p-6">
               <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-violet-500/10 blur-3xl" />
 
               <div className="relative">
@@ -474,7 +475,8 @@ const AdDetails = () => {
                   <ChevronDown size={16} />
                 </button>
               </div>
-            </div>
+            </div> */}
+            {/* CONTACT */}
           </div>
         </div>
 
