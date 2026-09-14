@@ -72,6 +72,16 @@ const Ads = () => {
   const [pagination, setPagination] = useState(DEFAULT_PAGINATION);
 
   const [reloadKey, setReloadKey] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+
+  useEffect(() => {
+    const updateCurrentTime = () => setCurrentTime(Date.now());
+
+    updateCurrentTime();
+    const intervalId = window.setInterval(updateCurrentTime, 1000);
+
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   const allCities = useMemo(
     () => [...new Set(Object.values(indianLocations).flat())].sort(),
@@ -140,10 +150,6 @@ const Ads = () => {
     }),
     [resolvedCategory, resolvedState, resolvedCity, searchParams],
   );
-
-  useEffect(() => {
-    setFilters(urlFilters);
-  }, [urlFilters]);
 
   const states = useMemo(() => Object.keys(indianLocations), []);
 
@@ -245,6 +251,11 @@ const Ads = () => {
         : {}),
     }));
   };
+
+    const openSearchModal = () => {
+      setFilters(urlFilters);
+      setSearchModalOpen(true);
+    };
 
   const handleModalSearch = (event) => {
     event.preventDefault();
@@ -412,7 +423,7 @@ const Ads = () => {
   };
 
   const isPromotionActive = (expiresAt) => {
-    return Boolean(expiresAt && new Date(expiresAt).getTime() > Date.now());
+    return Boolean(expiresAt && new Date(expiresAt).getTime() > currentTime);
   };
 
   const getPromotion = (ad) => {
@@ -453,14 +464,14 @@ const Ads = () => {
 
   const seoDescription =
     resolvedCategory && resolvedCity
-      ? `Browse ${resolvedCategory} listings in ${resolvedCity}, India on Adora India. Discover local listings and explore available options.`
+      ? `Browse ${resolvedCategory} ads, call girls and escort listings in ${resolvedCity}, India on Adora India. Discover local listings and explore available options.`
       : resolvedCategory
-        ? `Browse ${resolvedCategory} listings across India on Adora India. Discover local listings by category and location.`
+        ? `Browse ${resolvedCategory} ads, call girls and escort listings across India on Adora India. Discover local listings by category and location.`
         : resolvedCity
-          ? `Browse local classified listings in ${resolvedCity}, India on Adora India. Search listings by category and location.`
+          ? `Browse local ads, call girls and escort listings in ${resolvedCity}, India on Adora India. Search listings by category and location.`
           : urlFilters.keyword
-            ? `Browse search results for ${urlFilters.keyword} on Adora India. Explore classified listings across India.`
-            : "Discover classified listings across India on Adora India. Search by category, city and location.";
+            ? `Browse search results for ${urlFilters.keyword} on Adora India. Explore classified ads across India.`
+            : "Discover classified ads, call girls and escort listings across India on Adora India. Search by category, city and location.";
 
   const shouldNoIndex = Boolean(
     urlFilters.keyword ||
@@ -621,7 +632,7 @@ const Ads = () => {
 
         <button
           type="button"
-          onClick={() => setSearchModalOpen(true)}
+          onClick={openSearchModal}
           className="group flex w-full items-center rounded-2xl border border-white/10 bg-[#111115] px-3 py-2.5 text-left shadow-lg shadow-black/10 transition hover:border-violet-500/30 hover:bg-[#141419] sm:px-4"
         >
           <Search
@@ -668,7 +679,7 @@ const Ads = () => {
             loading={loading}
             sort={sort}
             setSort={handleSortChange}
-            onOpenFilters={() => setSearchModalOpen(true)}
+            onOpenFilters={openSearchModal}
           />
         </div>
 
