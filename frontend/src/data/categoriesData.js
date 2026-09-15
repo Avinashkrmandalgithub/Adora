@@ -1,4 +1,4 @@
-import { Heart, Hand, Smile, Wine, Flame } from "lucide-react";
+import { Heart, Hand, Smile, Wine, Flame, HeartHandshake } from "lucide-react";
 
 export const mainCategories = [
   {
@@ -32,7 +32,7 @@ export const mainCategories = [
 
 export const secondaryCategories = [
   {
-    name: "Transexual",
+    name: "Transsexual",
     icon: Flame,
     image:
       "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&q=80&w=600",
@@ -49,6 +49,16 @@ export const secondaryCategories = [
       "Reliable classified ads for enjoying sexy companionship with local boys and girls. Locate your true love to enjoy stimulating adult meetings. The adult ads include many love seekers who are looking for sexy partners for their sexual satisfaction.",
     cities: ["Bangalore", "Hyderabad", "Mumbai", "Delhi", "Pune"],
   },
+
+  {
+  name: "Escort Services",
+  icon: HeartHandshake,
+  image:
+    "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=600",
+  description:
+    "Browse local companionship listings and connect with people offering private companionship services in your city.",
+  cities: ["Bangalore", "Hyderabad", "Mumbai", "Delhi", "Pune"],
+},
 ];
 
 export const popularCities = [

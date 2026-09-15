@@ -245,74 +245,140 @@ const Home = () => {
           </p>
         </div>
 
-        <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {allCategories.map((cat) => {
-            const Icon = cat.icon;
 
-            return (
-              <div
-                key={cat.name}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#111115] transition duration-300 hover:-translate-y-1 hover:border-violet-500/40 hover:shadow-2xl hover:shadow-violet-950/20"
-              >
-                <Link to={`/category/${slugify(cat.name)}`} className="block">
-                  <div className="relative h-52 overflow-hidden sm:h-56">
-                    <img
-                      src={cat.image}
-                      alt={cat.name}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                    />
+<div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+  {allCategories.map((cat) => {
+    const Icon = cat.icon;
 
-                    <div className="absolute inset-0 bg-linear-to-t from-[#111115] via-black/20 to-black/40" />
+    return (
+      <article
+        key={cat.name}
+        className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#111115] shadow-lg shadow-black/20 transition-all duration-300 hover:-translate-y-1.5 hover:border-violet-500/40 hover:shadow-2xl hover:shadow-violet-950/30"
+      >
+        {/* ============================================================
+            IMAGE + CATEGORY
+        ============================================================ */}
 
-                    <div className="absolute bottom-5 left-5 flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-black/40 backdrop-blur-md">
-                        <Icon size={20} className="text-violet-300" />
-                      </div>
+        <Link
+          to={`/category/${slugify(cat.name)}`}
+          className="block"
+        >
+          <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-900">
+            {/* IMAGE */}
 
-                      <h3 className="text-xl font-bold">{cat.name}</h3>
-                    </div>
-                  </div>
+            <img
+              src={cat.image}
+              alt={cat.name}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-110"
+            />
 
-                  <div className="p-4 sm:p-5">
-                    <p className="line-clamp-3 text-sm leading-6 text-zinc-400">
-                      {cat.description}
-                    </p>
-                  </div>
-                </Link>
+            {/* DARK GRADIENT */}
 
-                <div className="mt-auto px-5 pb-5 sm:px-6 sm:pb-6">
-                  <div className="border-t border-white/10 pt-4">
-                    <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-600">
-                      Popular locations
-                    </p>
+            <div className="absolute inset-0 bg-gradient-to-t from-[#111115] via-black/25 to-black/10" />
 
-                    <div className="flex flex-col gap-2">
-                      {cat.cities.map((city) => (
-                        <Link
-                          key={city}
-                          to={`/category/${slugify(cat.name)}/${slugify(city)}`}
-                          className="flex w-full items-center justify-between rounded-xl border border-white/5 bg-white/3 px-4 py-3 text-left text-xs text-zinc-400 transition hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-violet-300"
-                        >
-                          <span>
-                            {cat.name}
-                            <span className="mx-1 text-zinc-700">in</span>
-                            {city}
-                          </span>
+            {/* EXTRA HOVER OVERLAY */}
 
-                          <ChevronRight
-                            size={14}
-                            className="shrink-0 text-zinc-600"
-                          />
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
+            <div className="absolute inset-0 bg-violet-950/0 transition-colors duration-500 group-hover:bg-violet-950/10" />
+
+            {/* CATEGORY BADGE */}
+
+            <div className="absolute left-4 top-4">
+              <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/50 px-3 py-2 backdrop-blur-md">
+                <Icon
+                  size={17}
+                  strokeWidth={2}
+                  className="text-violet-300"
+                />
+
+                <span className="text-xs font-semibold text-white">
+                  {cat.name}
+                </span>
+              </div>
+            </div>
+
+            {/* BOTTOM TITLE */}
+
+            <div className="absolute bottom-0 left-0 right-0 p-5">
+              <div className="flex items-end justify-between gap-3">
+                <div>
+                  <h3 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+                    {cat.name}
+                  </h3>
+
+                  <p className="mt-1 text-xs text-zinc-300">
+                    Explore listings in your city
+                  </p>
+                </div>
+
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-black/40 backdrop-blur-md transition duration-300 group-hover:border-violet-400/40 group-hover:bg-violet-500/20">
+                  <ChevronRight
+                    size={17}
+                    className="text-zinc-400 transition duration-300 group-hover:translate-x-0.5 group-hover:text-violet-300"
+                  />
                 </div>
               </div>
-            );
-          })}
+            </div>
+          </div>
+
+          {/* ============================================================
+              DESCRIPTION
+          ============================================================ */}
+
+          <div className="p-5">
+            <p className="line-clamp-3 text-sm leading-6 text-zinc-400">
+              {cat.description}
+            </p>
+          </div>
+        </Link>
+
+        {/* ============================================================
+            POPULAR LOCATIONS
+        ============================================================ */}
+
+        <div className="mt-auto px-5 pb-5">
+          <div className="border-t border-white/10 pt-4">
+            <div className="mb-3 flex items-center justify-between">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-600">
+                Popular locations
+              </p>
+
+              <span className="text-[10px] text-zinc-700">
+                {cat.cities.length} cities
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              {cat.cities.map((city) => (
+                <Link
+                  key={city}
+                  to={`/category/${slugify(cat.name)}/${slugify(city)}`}
+                  className="group/city flex w-full items-center justify-between rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3 text-left text-xs text-zinc-400 transition-all duration-200 hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-violet-300"
+                >
+                  <span>
+                    {cat.name}
+                    <span className="mx-1 text-zinc-700">
+                      in
+                    </span>
+                    {city}
+                  </span>
+
+                  <ChevronRight
+                    size={14}
+                    className="shrink-0 text-zinc-600 transition-transform duration-200 group-hover/city:translate-x-0.5 group-hover/city:text-violet-400"
+                  />
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
+      </article>
+    );
+  })}
+</div>
+
+
       </section>
 
       {/* =========================================================
