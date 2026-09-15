@@ -1,29 +1,21 @@
 export const categories = [
-  "Electronics",
-  "Jobs",
-  "Services",
-  "Education",
-  "Real Estate",
-  "Vehicles",
-  "Fashion",
-  "Home & Living",
-  "Sports",
-  "Mobile Phones",
-  "Computers",
+   "Call Girls",
+  "Escort",
+  "Massage",
+  "Transgender ",
+  "Adult Meetings",
+  "Male Escorts",
   "Other",
 ];
 
 export const workTypes = [
-  "Web Development",
-  "Web Design",
-  "Graphic Design",
-  "Digital Marketing",
-  "Content Writing",
-  "Photography",
-  "Video Editing",
-  "Tutoring",
-  "Repair Services",
-  "Professional Services",
+  "Call Girls",
+  "Escort",
+  "Massage",
+  "Transgender ",
+  "Adult Meetings",
+  "Male Escorts",
+
 ];
 
 export const profileFields = [
