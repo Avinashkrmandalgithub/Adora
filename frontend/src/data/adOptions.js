@@ -2,9 +2,9 @@ export const categories = [
    "Call Girls",
   "Escort",
   "Massage",
+  "Male Escorts",
   "Transgender ",
   "Adult Meetings",
-  "Male Escorts",
   "Other",
 ];
 
@@ -12,10 +12,9 @@ export const workTypes = [
   "Call Girls",
   "Escort",
   "Massage",
+  "Male Escorts",
   "Transgender ",
   "Adult Meetings",
-  "Male Escorts",
-
 ];
 
 export const profileFields = [
