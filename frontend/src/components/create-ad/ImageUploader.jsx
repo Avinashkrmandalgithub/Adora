@@ -1,14 +1,22 @@
 import { ImagePlus, X } from "lucide-react";
 
-const ImageUploader = ({ images, onAdd, onRemove, maxImages = 5 }) => {
+const ImageUploader = ({
+  images,
+  onAdd,
+  onRemove,
+  maxImages = 5,
+}) => {
   return (
     <section className="rounded-2xl border border-white/10 bg-[#111114] p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-semibold">Photos</h3>
+          <h3 className="text-lg font-semibold">
+            Photos
+          </h3>
 
           <p className="mt-1 text-sm text-zinc-500">
-            Add up to {maxImages} images. Maximum 5MB each.
+            Add up to {maxImages} images. Maximum
+            5MB each.
           </p>
         </div>
 
@@ -19,7 +27,7 @@ const ImageUploader = ({ images, onAdd, onRemove, maxImages = 5 }) => {
 
       <input
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp,image/gif"
         multiple
         onChange={onAdd}
         className="hidden"
@@ -28,24 +36,32 @@ const ImageUploader = ({ images, onAdd, onRemove, maxImages = 5 }) => {
 
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
         {images.map((image, index) => {
-          const previewUrl = URL.createObjectURL(image);
+          const previewUrl =
+            URL.createObjectURL(image);
 
           return (
             <div
-              key={`${image.name}-${index}`}
+              key={`${image.name}-${image.lastModified}-${index}`}
               className="group relative aspect-square overflow-hidden rounded-xl border border-white/10 bg-black"
             >
               <img
                 src={previewUrl}
                 alt={`Preview ${index + 1}`}
                 className="h-full w-full object-cover"
-                onLoad={() => URL.revokeObjectURL(previewUrl)}
+                onLoad={() =>
+                  URL.revokeObjectURL(
+                    previewUrl,
+                  )
+                }
               />
 
               <button
                 type="button"
-                onClick={() => onRemove(index)}
+                onClick={() =>
+                  onRemove(index)
+                }
                 className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition group-hover:opacity-100"
+                aria-label={`Remove image ${index + 1}`}
               >
                 <X size={16} />
               </button>
@@ -66,7 +82,9 @@ const ImageUploader = ({ images, onAdd, onRemove, maxImages = 5 }) => {
           >
             <ImagePlus size={24} />
 
-            <span className="mt-2 text-xs">Add photos</span>
+            <span className="mt-2 text-xs">
+              Add photos
+            </span>
           </label>
         )}
       </div>

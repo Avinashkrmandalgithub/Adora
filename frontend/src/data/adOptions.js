@@ -3,6 +3,7 @@ export const categories = [
   "Escort",
   "Massage",
   "Male Escorts",
+  "Escort services",
   "Transgender ",
   "Adult Meetings",
   "Other",
@@ -13,6 +14,7 @@ export const workTypes = [
   "Escort",
   "Massage",
   "Male Escorts",
+  "Escort services",
   "Transgender ",
   "Adult Meetings",
 ];

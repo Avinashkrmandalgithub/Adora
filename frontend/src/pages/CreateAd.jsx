@@ -19,10 +19,12 @@ const CreateAd = () => {
     age: "",
     category: "",
     workType: "",
+
     country: "",
     state: "",
     city: "",
     area: "",
+
     ethnicity: "",
     nationality: "",
     hair: "",
@@ -30,9 +32,11 @@ const CreateAd = () => {
     bodyType: "",
     appearance: "",
     profileType: "",
+
     services: "",
     attentionTo: "",
     placeOfService: "",
+
     phone: "",
     whatsapp: "",
     telegram: "",
@@ -40,6 +44,7 @@ const CreateAd = () => {
   });
 
   const [images, setImages] = useState([]);
+
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -47,18 +52,24 @@ const CreateAd = () => {
   const [locationLoading, setLocationLoading] = useState(false);
 
   const inputClass =
-    "w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-white outline-none transition focus:border-zinc-500";
+    "w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-white outline-none transition focus:border-zinc-500 disabled:cursor-not-allowed disabled:opacity-50";
 
-  const labelClass = "mb-2 block text-sm font-medium text-zinc-300";
+  const labelClass =
+    "mb-2 block text-sm font-medium text-zinc-300";
 
   const sectionClass =
     "rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 sm:p-6";
 
-  const parseCommaSeparated = (value) =>
-    value
+  const parseCommaSeparated = (value) => {
+    if (typeof value !== "string") {
+      return [];
+    }
+
+    return value
       .split(",")
       .map((item) => item.trim())
       .filter(Boolean);
+  };
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -71,8 +82,14 @@ const CreateAd = () => {
     setError("");
   };
 
+  /*
+   * LOCATION SEARCH
+   */
   useEffect(() => {
-    const query = typeof form.city === "string" ? form.city.trim() : "";
+    const query =
+      typeof form.city === "string"
+        ? form.city.trim()
+        : "";
 
     if (query.length < 2) {
       setLocationSuggestions([]);
@@ -87,10 +104,13 @@ const CreateAd = () => {
         const response = await searchLocations(query);
 
         setLocationSuggestions(
-          Array.isArray(response.data?.data) ? response.data.data : [],
+          Array.isArray(response.data?.data)
+            ? response.data.data
+            : [],
         );
       } catch (error) {
         console.error("Location search error:", error);
+
         setLocationSuggestions([]);
       } finally {
         setLocationLoading(false);
@@ -101,7 +121,10 @@ const CreateAd = () => {
   }, [form.city]);
 
   const handleLocationInput = (value) => {
-    if (typeof value === "object" && value !== null) {
+    if (
+      typeof value === "object" &&
+      value !== null
+    ) {
       handleLocationSelect(value);
       return;
     }
@@ -111,6 +134,7 @@ const CreateAd = () => {
       city: value,
       state: "",
       country: "",
+      area: "",
     }));
 
     setLocationSuggestions([]);
@@ -130,6 +154,56 @@ const CreateAd = () => {
     setError("");
   };
 
+  /*
+   * IMAGE HANDLERS
+   */
+  const handleImageAdd = (event) => {
+    const files = Array.from(
+      event.target.files || [],
+    );
+
+    if (!files.length) {
+      return;
+    }
+
+    const validFiles = files.filter((file) => {
+      if (!file.type.startsWith("image/")) {
+        return false;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        return false;
+      }
+
+      return true;
+    });
+
+    setImages((previous) => {
+      const remaining = 5 - previous.length;
+
+      return [
+        ...previous,
+        ...validFiles.slice(0, remaining),
+      ];
+    });
+
+    // Allow selecting the same file again
+    event.target.value = "";
+
+    setError("");
+  };
+
+  const handleImageRemove = (index) => {
+    setImages((previous) =>
+      previous.filter(
+        (_, imageIndex) => imageIndex !== index,
+      ),
+    );
+  };
+
+  /*
+   * VALIDATION
+   */
   const validateForm = () => {
     if (!form.title.trim()) {
       return "Title is required.";
@@ -155,13 +229,47 @@ const CreateAd = () => {
       return "Work type is required.";
     }
 
-    if (!form.country || !form.state || !form.city) {
+    if (
+      !form.country ||
+      !form.state ||
+      !form.city
+    ) {
       return "Please select a valid location from the suggestions.";
+    }
+
+    if (!images.length) {
+      return "At least one image is required.";
+    }
+
+    if (images.length > 5) {
+      return "Maximum 5 images are allowed.";
+    }
+
+    const invalidImage = images.find(
+      (image) =>
+        !image.type.startsWith("image/") ||
+        image.size > 5 * 1024 * 1024,
+    );
+
+    if (invalidImage) {
+      return "Each image must be an image file smaller than 5MB.";
+    }
+
+    if (
+      !form.phone.trim() &&
+      !form.whatsapp.trim() &&
+      !form.telegram.trim() &&
+      !form.arattai.trim()
+    ) {
+      return "At least one contact method is required.";
     }
 
     return "";
   };
 
+  /*
+   * SUBMIT
+   */
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -178,12 +286,37 @@ const CreateAd = () => {
 
       const formData = new FormData();
 
-      formData.append("title", form.title.trim());
-      formData.append("description", form.description.trim());
-      formData.append("age", form.age);
-      formData.append("category", form.category);
-      formData.append("workType", form.workType);
+      /*
+       * BASIC INFORMATION
+       */
+      formData.append(
+        "title",
+        form.title.trim(),
+      );
 
+      formData.append(
+        "description",
+        form.description.trim(),
+      );
+
+      formData.append(
+        "age",
+        form.age,
+      );
+
+      formData.append(
+        "category",
+        form.category,
+      );
+
+      formData.append(
+        "workType",
+        form.workType,
+      );
+
+      /*
+       * LOCATION
+       */
       formData.append(
         "location",
         JSON.stringify({
@@ -194,29 +327,55 @@ const CreateAd = () => {
         }),
       );
 
-      formData.append("ethnicity", form.ethnicity);
-      formData.append("nationality", form.nationality);
-      formData.append("hair", form.hair);
-      formData.append("breast", form.breast);
-      formData.append("bodyType", form.bodyType);
-      formData.append("appearance", form.appearance);
-      formData.append("profileType", form.profileType);
+      /*
+       * PROFILE
+       *
+       * Backend expects one "profile" JSON field.
+       */
+      formData.append(
+        "profile",
+        JSON.stringify({
+          ethnicity: form.ethnicity.trim(),
+          nationality: form.nationality.trim(),
+          hair: form.hair.trim(),
+          breast: form.breast.trim(),
+          bodyType: form.bodyType.trim(),
+          appearance: form.appearance.trim(),
+          profileType: form.profileType.trim(),
+        }),
+      );
 
+      /*
+       * LISTING DETAILS
+       */
       formData.append(
         "services",
-        JSON.stringify(parseCommaSeparated(form.services)),
+        JSON.stringify(
+          parseCommaSeparated(form.services),
+        ),
       );
 
       formData.append(
         "attentionTo",
-        JSON.stringify(parseCommaSeparated(form.attentionTo)),
+        JSON.stringify(
+          parseCommaSeparated(
+            form.attentionTo,
+          ),
+        ),
       );
 
       formData.append(
         "placeOfService",
-        JSON.stringify(parseCommaSeparated(form.placeOfService)),
+        JSON.stringify(
+          parseCommaSeparated(
+            form.placeOfService,
+          ),
+        ),
       );
 
+      /*
+       * CONTACT
+       */
       formData.append(
         "contact",
         JSON.stringify({
@@ -227,18 +386,57 @@ const CreateAd = () => {
         }),
       );
 
+      /*
+       * IMAGES
+       *
+       * IMPORTANT:
+       * Field name must exactly match backend multer:
+       * "images"
+       */
       images.forEach((image) => {
-        formData.append("images", image);
+        formData.append(
+          "images",
+          image,
+          image.name,
+        );
       });
+
+      /*
+       * DEBUG
+       */
+      console.log(
+        "Images selected:",
+        images,
+      );
+
+      console.log(
+        "Number of images:",
+        images.length,
+      );
+
+      for (const [key, value] of formData.entries()) {
+        if (key === "images") {
+          console.log(
+            "FormData image:",
+            value.name,
+            value.type,
+            value.size,
+          );
+        }
+      }
 
       await createAd(formData);
 
       navigate("/my-ads");
     } catch (error) {
-      console.error("Create ad error:", error);
+      console.error(
+        "Create ad error:",
+        error,
+      );
 
       setError(
         error?.response?.data?.message ||
+          error?.message ||
           "Failed to create ad. Please try again.",
       );
     } finally {
@@ -259,7 +457,9 @@ const CreateAd = () => {
         </button>
 
         <div className="mb-8">
-          <h1 className="text-2xl font-bold">Create Advertisement</h1>
+          <h1 className="text-2xl font-bold">
+            Create Advertisement
+          </h1>
 
           <p className="mt-2 text-sm text-zinc-500">
             Add your listing details below.
@@ -272,14 +472,22 @@ const CreateAd = () => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-6"
+        >
           {/* BASIC INFORMATION */}
           <section className={sectionClass}>
-            <h2 className="mb-6 text-lg font-semibold">Basic Information</h2>
+            <h2 className="mb-6 text-lg font-semibold">
+              Basic Information
+            </h2>
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label htmlFor="title" className={labelClass}>
+                <label
+                  htmlFor="title"
+                  className={labelClass}
+                >
                   Title
                 </label>
 
@@ -295,7 +503,10 @@ const CreateAd = () => {
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="description" className={labelClass}>
+                <label
+                  htmlFor="description"
+                  className={labelClass}
+                >
                   Description
                 </label>
 
@@ -311,7 +522,10 @@ const CreateAd = () => {
               </div>
 
               <div>
-                <label htmlFor="age" className={labelClass}>
+                <label
+                  htmlFor="age"
+                  className={labelClass}
+                >
                   Age
                 </label>
 
@@ -329,7 +543,10 @@ const CreateAd = () => {
               </div>
 
               <div>
-                <label htmlFor="category" className={labelClass}>
+                <label
+                  htmlFor="category"
+                  className={labelClass}
+                >
                   Category
                 </label>
 
@@ -341,10 +558,15 @@ const CreateAd = () => {
                   className={inputClass}
                   disabled={saving}
                 >
-                  <option value="">Select category</option>
+                  <option value="">
+                    Select category
+                  </option>
 
                   {categories.map((item) => (
-                    <option key={item} value={item}>
+                    <option
+                      key={item}
+                      value={item}
+                    >
                       {item}
                     </option>
                   ))}
@@ -352,7 +574,10 @@ const CreateAd = () => {
               </div>
 
               <div>
-                <label htmlFor="workType" className={labelClass}>
+                <label
+                  htmlFor="workType"
+                  className={labelClass}
+                >
                   Work Type
                 </label>
 
@@ -364,10 +589,15 @@ const CreateAd = () => {
                   className={inputClass}
                   disabled={saving}
                 >
-                  <option value="">Select work type</option>
+                  <option value="">
+                    Select work type
+                  </option>
 
                   {workTypes.map((item) => (
-                    <option key={item} value={item}>
+                    <option
+                      key={item}
+                      value={item}
+                    >
                       {item}
                     </option>
                   ))}
@@ -382,12 +612,15 @@ const CreateAd = () => {
               <div className="flex items-center gap-2">
                 <MapPin size={19} />
 
-                <h2 className="text-lg font-semibold">Location</h2>
+                <h2 className="text-lg font-semibold">
+                  Location
+                </h2>
               </div>
 
               <p className="mt-1 text-xs text-zinc-500">
-                Search any city, area, state or country and select a location
-                from the suggestions.
+                Search any city, area, state or country
+                and select a location from the
+                suggestions.
               </p>
             </div>
 
@@ -397,48 +630,64 @@ const CreateAd = () => {
                 required
                 value={form.city}
                 onChange={handleLocationInput}
-                suggestions={locationSuggestions}
+                suggestions={
+                  locationSuggestions
+                }
                 placeholder="Search city, area, state or country..."
                 loading={locationLoading}
               />
 
-              {form.country && form.state && form.city && (
-                <div className="grid gap-5 sm:grid-cols-3">
-                  <div>
-                    <label className={labelClass}>Country</label>
+              {form.country &&
+                form.state &&
+                form.city && (
+                  <div className="grid gap-5 sm:grid-cols-3">
+                    <div>
+                      <label className={labelClass}>
+                        Country
+                      </label>
 
-                    <input
-                      value={form.country}
-                      readOnly
-                      className={`${inputClass} text-zinc-400`}
-                    />
+                      <input
+                        value={form.country}
+                        readOnly
+                        className={`${inputClass} text-zinc-400`}
+                      />
+                    </div>
+
+                    <div>
+                      <label className={labelClass}>
+                        State
+                      </label>
+
+                      <input
+                        value={form.state}
+                        readOnly
+                        className={`${inputClass} text-zinc-400`}
+                      />
+                    </div>
+
+                    <div>
+                      <label className={labelClass}>
+                        City
+                      </label>
+
+                      <input
+                        value={form.city}
+                        readOnly
+                        className={`${inputClass} text-zinc-400`}
+                      />
+                    </div>
                   </div>
-
-                  <div>
-                    <label className={labelClass}>State</label>
-
-                    <input
-                      value={form.state}
-                      readOnly
-                      className={`${inputClass} text-zinc-400`}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>City</label>
-
-                    <input
-                      value={form.city}
-                      readOnly
-                      className={`${inputClass} text-zinc-400`}
-                    />
-                  </div>
-                </div>
-              )}
+                )}
 
               <div>
-                <label htmlFor="area" className={labelClass}>
-                  Area <span className="text-zinc-600">(optional)</span>
+                <label
+                  htmlFor="area"
+                  className={labelClass}
+                >
+                  Area{" "}
+                  <span className="text-zinc-600">
+                    (optional)
+                  </span>
                 </label>
 
                 <input
@@ -457,25 +706,34 @@ const CreateAd = () => {
 
           {/* PROFILE DETAILS */}
           <section className={sectionClass}>
-            <h2 className="mb-6 text-lg font-semibold">Profile Details</h2>
+            <h2 className="mb-6 text-lg font-semibold">
+              Profile Details
+            </h2>
 
             <div className="grid gap-5 sm:grid-cols-2">
               {profileFields.map((field) => (
                 <div key={field.key}>
-                  <label className={labelClass}>{field.label}</label>
+                  <label className={labelClass}>
+                    {field.label}
+                  </label>
 
                   <input
                     type="text"
-                    value={form[field.key]}
+                    value={
+                      form[field.key] || ""
+                    }
                     onChange={(event) =>
                       handleChange({
                         target: {
                           name: field.key,
-                          value: event.target.value,
+                          value:
+                            event.target.value,
                         },
                       })
                     }
-                    placeholder={field.placeholder}
+                    placeholder={
+                      field.placeholder
+                    }
                     className={inputClass}
                     disabled={saving}
                   />
@@ -486,7 +744,9 @@ const CreateAd = () => {
 
           {/* LISTING DETAILS */}
           <section className={sectionClass}>
-            <h2 className="mb-6 text-lg font-semibold">Listing Details</h2>
+            <h2 className="mb-6 text-lg font-semibold">
+              Listing Details
+            </h2>
 
             <div className="grid gap-5 sm:grid-cols-3">
               <MultiSelectDropdown
@@ -507,15 +767,26 @@ const CreateAd = () => {
                 ]}
                 onToggle={(value) =>
                   setForm((previous) => {
-                    const current = parseCommaSeparated(previous.services);
+                    const current =
+                      parseCommaSeparated(
+                        previous.services,
+                      );
 
-                    const next = current.includes(value)
-                      ? current.filter((item) => item !== value)
-                      : [...current, value];
+                    const next =
+                      current.includes(value)
+                        ? current.filter(
+                            (item) =>
+                              item !== value,
+                          )
+                        : [
+                            ...current,
+                            value,
+                          ];
 
                     return {
                       ...previous,
-                      services: next.join(", "),
+                      services:
+                        next.join(", "),
                     };
                   })
                 }
@@ -524,18 +795,35 @@ const CreateAd = () => {
               <MultiSelectDropdown
                 label="Attention To"
                 value={form.attentionTo}
-                options={["Men", "Women", "Couples", "Everyone", "Other"]}
+                options={[
+                  "Men",
+                  "Women",
+                  "Couples",
+                  "Everyone",
+                  "Other",
+                ]}
                 onToggle={(value) =>
                   setForm((previous) => {
-                    const current = parseCommaSeparated(previous.attentionTo);
+                    const current =
+                      parseCommaSeparated(
+                        previous.attentionTo,
+                      );
 
-                    const next = current.includes(value)
-                      ? current.filter((item) => item !== value)
-                      : [...current, value];
+                    const next =
+                      current.includes(value)
+                        ? current.filter(
+                            (item) =>
+                              item !== value,
+                          )
+                        : [
+                            ...current,
+                            value,
+                          ];
 
                     return {
                       ...previous,
-                      attentionTo: next.join(", "),
+                      attentionTo:
+                        next.join(", "),
                     };
                   })
                 }
@@ -554,17 +842,26 @@ const CreateAd = () => {
                 ]}
                 onToggle={(value) =>
                   setForm((previous) => {
-                    const current = parseCommaSeparated(
-                      previous.placeOfService,
-                    );
+                    const current =
+                      parseCommaSeparated(
+                        previous.placeOfService,
+                      );
 
-                    const next = current.includes(value)
-                      ? current.filter((item) => item !== value)
-                      : [...current, value];
+                    const next =
+                      current.includes(value)
+                        ? current.filter(
+                            (item) =>
+                              item !== value,
+                          )
+                        : [
+                            ...current,
+                            value,
+                          ];
 
                     return {
                       ...previous,
-                      placeOfService: next.join(", "),
+                      placeOfService:
+                        next.join(", "),
                     };
                   })
                 }
@@ -574,7 +871,9 @@ const CreateAd = () => {
 
           {/* CONTACT */}
           <section className={sectionClass}>
-            <h2 className="mb-6 text-lg font-semibold">Contact</h2>
+            <h2 className="mb-6 text-lg font-semibold">
+              Contact
+            </h2>
 
             <div className="grid gap-5 sm:grid-cols-2">
               <ContactInput
@@ -613,9 +912,15 @@ const CreateAd = () => {
 
           {/* IMAGES */}
           <section className={sectionClass}>
-            <h2 className="mb-6 text-lg font-semibold">Images</h2>
+            <h2 className="mb-6 text-lg font-semibold">
+              Images
+            </h2>
 
-            <ImageUploader images={images} setImages={setImages} />
+            <ImageUploader
+              images={images}
+              onAdd={handleImageAdd}
+              onRemove={handleImageRemove}
+            />
           </section>
 
           {/* SUBMIT */}
@@ -627,7 +932,10 @@ const CreateAd = () => {
             >
               {saving ? (
                 <>
-                  <Loader2 size={18} className="animate-spin" />
+                  <Loader2
+                    size={18}
+                    className="animate-spin"
+                  />
                   Creating...
                 </>
               ) : (
@@ -646,7 +954,13 @@ const CreateAd = () => {
   );
 };
 
-const ContactInput = ({ label, name, value, onChange, disabled }) => (
+const ContactInput = ({
+  label,
+  name,
+  value,
+  onChange,
+  disabled,
+}) => (
   <div>
     <label
       htmlFor={name}
@@ -667,7 +981,12 @@ const ContactInput = ({ label, name, value, onChange, disabled }) => (
   </div>
 );
 
-const MultiSelectDropdown = ({ label, value, options, onToggle }) => {
+const MultiSelectDropdown = ({
+  label,
+  value,
+  options,
+  onToggle,
+}) => {
   const [open, setOpen] = useState(false);
 
   const selected = value
@@ -683,11 +1002,21 @@ const MultiSelectDropdown = ({ label, value, options, onToggle }) => {
 
       <button
         type="button"
-        onClick={() => setOpen((previous) => !previous)}
+        onClick={() =>
+          setOpen((previous) => !previous)
+        }
         className="flex w-full items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-left text-sm text-white"
       >
-        <span className={selected.length ? "text-white" : "text-zinc-500"}>
-          {selected.length ? selected.join(", ") : `Select ${label}`}
+        <span
+          className={
+            selected.length
+              ? "text-white"
+              : "text-zinc-500"
+          }
+        >
+          {selected.length
+            ? selected.join(", ")
+            : `Select ${label}`}
         </span>
 
         <span>⌄</span>
@@ -696,7 +1025,8 @@ const MultiSelectDropdown = ({ label, value, options, onToggle }) => {
       {open && (
         <div className="absolute z-30 mt-2 max-h-60 w-full overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-950 p-2 shadow-xl">
           {options.map((option) => {
-            const checked = selected.includes(option);
+            const checked =
+              selected.includes(option);
 
             return (
               <label
@@ -706,7 +1036,9 @@ const MultiSelectDropdown = ({ label, value, options, onToggle }) => {
                 <input
                   type="checkbox"
                   checked={checked}
-                  onChange={() => onToggle(option)}
+                  onChange={() =>
+                    onToggle(option)
+                  }
                 />
 
                 <span>{option}</span>

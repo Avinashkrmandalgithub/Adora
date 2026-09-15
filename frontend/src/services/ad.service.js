@@ -1,11 +1,7 @@
 import api from "./api";
 
 export const createAd = (formData) => {
-  return api.post("/ads", formData, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  });
+  return api.post("/ads", formData);
 };
 
 export const getAds = (params) => {
@@ -23,11 +19,7 @@ export const getMyAds = () => {
 };
 
 export const updateAd = (id, formData) => {
-  return api.put(`/ads/${id}`, formData, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  });
+  return api.put(`/ads/${id}`, formData);
 };
 
 export const deleteAd = (id) => {
@@ -35,5 +27,8 @@ export const deleteAd = (id) => {
 };
 
 export const promoteAd = (id, data) => {
-  return api.post(`/ads/${id}/promote`, data);
+  return api.post(
+    `/ads/${id}/promote`,
+    data,
+  );
 };
