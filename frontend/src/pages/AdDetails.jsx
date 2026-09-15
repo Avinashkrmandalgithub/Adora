@@ -211,15 +211,20 @@ const AdDetails = () => {
   /*
    * SEO
    */
-  const seoTitle = ad?.title
-    ? `${ad.title}${ad.location?.city ? ` in ${ad.location.city}` : ""}`
-    : "Listing";
+ const seoTitle = ad?.title
+  ? `${ad.title} in ${ad.location?.city || "India"}`
+  : "Escort Services & Call Girls in India";
 
-  const seoDescription = ad?.description
-    ? ad.description.slice(0, 155)
-    : `View ${ad?.title || "this listing"} on Adora India${
-        ad?.location?.city ? ` in ${ad.location.city}` : ""
-      }.`;
+const seoDescription = ad?.description
+  ? `${ad.description} ${
+      ad.location?.city
+        ? `Escort services and listings in ${ad.location.city}, India.`
+        : ""
+    }`
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 160)
+  : `Explore ${ad?.category || "escort"} listings on Adora India.`;
 
   /*
    * NAVIGATION
@@ -357,10 +362,10 @@ const AdDetails = () => {
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#09090b] text-white">
       <SEO
-        title={seoTitle}
-        description={seoDescription}
-        canonical={`${window.location.origin}/ads/${ad._id}`}
-      />
+  title={seoTitle}
+  description={seoDescription}
+  canonical={`https://adoraindia.com/ads/${ad._id}`}
+/>
 
       {/* =========================================================
           TOP BAR

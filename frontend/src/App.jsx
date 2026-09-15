@@ -61,10 +61,10 @@ function App() {
   ];
 
   const isKnownDynamicRoute =
-    location.pathname.startsWith("/ads/") ||
-    location.pathname.startsWith("/category/") ||
-    location.pathname.startsWith("/edit-ad/") ||
-    location.pathname.startsWith("/promote-ad/");
+  location.pathname.startsWith("/ads/") ||
+  location.pathname.startsWith("/category/") ||
+  location.pathname.startsWith("/edit-ad/") ||
+  location.pathname.startsWith("/promote-ad/") ||
   location.pathname.startsWith("/report/");
 
   const isNotFoundPage =

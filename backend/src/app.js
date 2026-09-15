@@ -12,6 +12,9 @@ import creditRoutes from "./routes/credit.routes.js";
 import locationRoutes from "./routes/location.routes.js";
 import reportRoutes from "./routes/report.routes.js";
 
+import { getSitemap } from "./controllers/sitemap.controller.js";
+
+
 const app = express();
 
 app.use(helmet());
@@ -30,6 +33,8 @@ app.use("/api/ads", adRoutes);
 app.use("/api/credits", creditRoutes);
 app.use("/api/locations", locationRoutes);
 app.use("/api/reports", reportRoutes);
+
+app.get("/sitemap.xml", getSitemap);
 
 
 app.use("/", (req, res) => {
