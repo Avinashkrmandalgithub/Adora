@@ -3,6 +3,47 @@ import { Phone } from "lucide-react";
 
 const ARATTAI_LOGO = "https://static.cdnlogo.com/logos/a/81/arattai.svg";
 
+const formatIndianPhone = (phone) => {
+  const digits = String(phone || "").replace(/\D/g, "");
+
+  if (!digits) {
+    return "";
+  }
+
+  // Already in international Indian format: 919XXXXXXXXX
+  if (digits.startsWith("91") && digits.length === 12) {
+    return `+${digits}`;
+  }
+
+  // Indian 10-digit mobile number
+  if (digits.length === 10) {
+    return `+91${digits}`;
+  }
+
+  // Fallback for numbers from other formats
+  return `+${digits}`;
+};
+
+const formatWhatsappNumber = (phone) => {
+  const digits = String(phone || "").replace(/\D/g, "");
+
+  if (!digits) {
+    return "";
+  }
+
+  // Already includes India country code
+  if (digits.startsWith("91") && digits.length === 12) {
+    return digits;
+  }
+
+  // Indian 10-digit number
+  if (digits.length === 10) {
+    return `91${digits}`;
+  }
+
+  return digits;
+};
+
 const AdContact = ({
   contact = {},
   adTitle = "your listing",
@@ -14,29 +55,36 @@ const AdContact = ({
   const cleanPhone = (contact.phone || "").replace(/\D/g, "");
   const cleanWhatsapp = (contact.whatsapp || "").replace(/\D/g, "");
 
-  const telegramUsername = (contact.telegram || "").replace(/^@/, "").trim();
+  const phoneHref = formatIndianPhone(contact.phone);
+  const whatsappNumber = formatWhatsappNumber(contact.whatsapp);
 
-  const arattaiUsername = (contact.arattai || "").replace(/^@/, "").trim();
+  const telegramUsername = (contact.telegram || "")
+    .replace(/^@/, "")
+    .trim();
+
+  const arattaiUsername = (contact.arattai || "")
+    .replace(/^@/, "")
+    .trim();
 
   const contacts = [];
 
-  if (cleanPhone) {
+  if (cleanPhone && phoneHref) {
     contacts.push({
       key: "phone",
       label: "Call",
       value: contact.phone,
-      href: `tel:+${cleanPhone}`,
+      href: `tel:${phoneHref}`,
       icon: Phone,
       iconClass: "text-zinc-300",
     });
   }
 
-  if (cleanWhatsapp) {
+  if (cleanWhatsapp && whatsappNumber) {
     contacts.push({
       key: "whatsapp",
       label: "WhatsApp",
       value: "Message",
-      href: `https://wa.me/${cleanWhatsapp}?text=${encodedMessage}`,
+      href: `https://wa.me/${whatsappNumber}?text=${encodedMessage}`,
       icon: FaWhatsapp,
       iconClass: "text-[#25D366]",
     });
@@ -75,10 +123,6 @@ const AdContact = ({
     );
   }
 
-  /*
-   * Compact horizontal contacts
-   * Used inside AdListItem
-   */
   if (variant === "horizontal") {
     return (
       <div className="flex shrink-0 items-center gap-1.5">
@@ -91,7 +135,9 @@ const AdContact = ({
               href={contactItem.href}
               target={contactItem.key === "phone" ? undefined : "_blank"}
               rel={
-                contactItem.key === "phone" ? undefined : "noopener noreferrer"
+                contactItem.key === "phone"
+                  ? undefined
+                  : "noopener noreferrer"
               }
               title={contactItem.label}
               aria-label={contactItem.label}
@@ -116,10 +162,6 @@ const AdContact = ({
     );
   }
 
-  /*
-   * Full contacts
-   * Used inside AdDetails
-   */
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {contacts.map((contactItem) => {
@@ -131,7 +173,9 @@ const AdContact = ({
             href={contactItem.href}
             target={contactItem.key === "phone" ? undefined : "_blank"}
             rel={
-              contactItem.key === "phone" ? undefined : "noopener noreferrer"
+              contactItem.key === "phone"
+                ? undefined
+                : "noopener noreferrer"
             }
             className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/3 px-4 py-4 transition hover:border-white/20 hover:bg-white/6"
           >
@@ -167,3 +211,4 @@ const AdContact = ({
 };
 
 export default AdContact;
+
