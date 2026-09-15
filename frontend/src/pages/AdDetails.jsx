@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 
 import {
   ArrowLeft,
+  ArrowUpRight,
   Building2,
   BriefcaseBusiness,
   Check,
-  ChevronDown,
+  Clock3,
   MapPin,
   Share2,
   ShieldAlert,
@@ -112,7 +113,50 @@ const AdDetails = () => {
   }, [ad]);
 
   /*
+   * NORMALISE OPTIONAL LISTS
+   */
+  const parseList = (value) => {
+    if (Array.isArray(value)) {
+      return value.map((item) => String(item).trim()).filter(Boolean);
+    }
+
+    if (typeof value !== "string") {
+      return [];
+    }
+
+    const trimmed = value.trim();
+
+    if (!trimmed) {
+      return [];
+    }
+
+    if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+
+        if (Array.isArray(parsed)) {
+          return parsed.map((item) => String(item).trim()).filter(Boolean);
+        }
+      } catch {
+        // Fall back to comma-separated values.
+      }
+    }
+
+    return trimmed
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  };
+
+  const services = useMemo(() => parseList(ad?.services), [ad]);
+  const attentionTo = useMemo(() => parseList(ad?.attentionTo), [ad]);
+  const placeOfService = useMemo(() => parseList(ad?.placeOfService), [ad]);
+
+  /*
    * ATTRIBUTES
+   *
+   * Keep this aligned with the simplified Create/Edit forms:
+   * Category + Age + Location only.
    */
   const attributes = useMemo(() => {
     if (!ad) {
@@ -123,6 +167,10 @@ const AdDetails = () => {
       {
         label: "Category",
         value: ad.category,
+      },
+      {
+        label: "Age",
+        value: ad.age ? `${ad.age} years` : "",
       },
       {
         label: "City",
@@ -174,24 +222,9 @@ const AdDetails = () => {
       }.`;
 
   /*
-   * SCROLL TO CONTACT
+   * NAVIGATION
    */
-  const handleContactClick = () => {
-    const contactSection = document.getElementById("contact-section");
 
-    if (!contactSection) {
-      return;
-    }
-
-    contactSection.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-    });
-  };
-
-  /*
-   * SHARE
-   */
   const handleShare = async () => {
     const url = window.location.href;
 
@@ -228,9 +261,6 @@ const AdDetails = () => {
     }
   };
 
-  /*
-   * REPORT
-   */
   const handleReport = () => {
     if (!id) {
       return;
@@ -239,9 +269,6 @@ const AdDetails = () => {
     navigate(`/report/${id}`);
   };
 
-  /*
-   * CATEGORY NAVIGATION
-   */
   const handleCategoryClick = () => {
     if (!ad?.category) {
       return;
@@ -250,9 +277,6 @@ const AdDetails = () => {
     navigate(`/category/${slugify(ad.category)}`);
   };
 
-  /*
-   * LOCATION NAVIGATION
-   */
   const handleCityClick = () => {
     if (!ad?.location?.city) {
       return;
@@ -273,23 +297,29 @@ const AdDetails = () => {
    */
   if (error || !ad) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0b0b0f] px-4 text-white">
+      <div className="flex min-h-screen items-center justify-center bg-[#09090b] px-4 text-white">
         <div className="w-full max-w-md text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
-            <ShieldAlert size={24} className="text-white/50" />
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] shadow-2xl shadow-black/20">
+            <ShieldAlert size={26} className="text-white/45" />
           </div>
 
-          <h1 className="mt-5 text-xl font-bold">Listing unavailable</h1>
-
-          <p className="mt-2 text-sm leading-6 text-white/45">
-            {error || "Listing not found."}
+          <p className="mt-6 text-[10px] font-bold uppercase tracking-[0.25em] text-violet-300/60">
+            Adora India
           </p>
 
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <h1 className="mt-2 text-2xl font-black tracking-tight">
+            Listing unavailable
+          </h1>
+
+          <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-white/45">
+            {error || "This listing could not be found or is no longer available."}
+          </p>
+
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold transition hover:bg-white/10"
+              className="rounded-xl border border-white/10 bg-white/[0.04] px-5 py-3 text-sm font-semibold transition hover:border-white/20 hover:bg-white/[0.08]"
             >
               Retry
             </button>
@@ -297,7 +327,7 @@ const AdDetails = () => {
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold transition hover:bg-white/10"
+              className="rounded-xl border border-white/10 bg-white/[0.04] px-5 py-3 text-sm font-semibold transition hover:border-white/20 hover:bg-white/[0.08]"
             >
               Go Back
             </button>
@@ -305,7 +335,7 @@ const AdDetails = () => {
             <button
               type="button"
               onClick={() => navigate("/")}
-              className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black transition hover:bg-zinc-200"
+              className="rounded-xl bg-white px-5 py-3 text-sm font-bold text-black transition hover:bg-zinc-200"
             >
               Home
             </button>
@@ -315,345 +345,428 @@ const AdDetails = () => {
     );
   }
 
-  /*
-   * SAFE DATA FALLBACKS
-   */
-  const services = Array.isArray(ad.services)
-    ? ad.services.filter(Boolean)
-    : [];
+  const city = ad.location?.city;
+  const state = ad.location?.state;
+  const country = ad.location?.country;
+  const area = ad.location?.area;
 
-  const attentionTo = Array.isArray(ad.attentionTo)
-    ? ad.attentionTo.filter(Boolean)
-    : ad.attentionTo
-      ? [ad.attentionTo]
-      : [];
-
-  const placeOfService = Array.isArray(ad.placeOfService)
-    ? ad.placeOfService.filter(Boolean)
-    : ad.placeOfService
-      ? [ad.placeOfService]
-      : [];
+  const locationText = [area, city, state, country]
+    .filter(Boolean)
+    .join(", ");
 
   return (
-    <div className="min-h-screen bg-[#0b0b0f] text-white">
+    <div className="min-h-screen overflow-x-hidden bg-[#09090b] text-white">
       <SEO
         title={seoTitle}
         description={seoDescription}
         canonical={`${window.location.origin}/ads/${ad._id}`}
       />
 
-      {/* TOP NAVIGATION */}
-      <div className="border-b border-white/10 bg-[#0b0b0f]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4">
+      {/* =========================================================
+          TOP BAR
+      ========================================================= */}
+      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#09090b]/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-white/60 transition hover:bg-white/5 hover:text-white"
+            className="group inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-white/55 transition hover:bg-white/[0.05] hover:text-white"
           >
-            <ArrowLeft size={18} />
-            <span>Back</span>
+            <ArrowLeft
+              size={18}
+              className="transition-transform group-hover:-translate-x-0.5"
+            />
+            <span className="hidden sm:inline">Back</span>
           </button>
+
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="hidden text-[10px] font-bold uppercase tracking-[0.25em] text-white/25 sm:inline">
+              Adora
+            </span>
+
+            {promotion && (
+              <span className="truncate rounded-full border border-violet-400/20 bg-violet-500/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-violet-200">
+                {promotion}
+              </span>
+            )}
+          </div>
 
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-sm font-medium text-white/60 transition hover:border-white/20 hover:bg-white/10 hover:text-white sm:px-4"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-sm font-semibold text-white/60 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
           >
             {copied ? <Check size={16} /> : <Share2 size={16} />}
-
-            <span>{copied ? "Copied" : "Share"}</span>
+            <span className="hidden sm:inline">
+              {copied ? "Copied" : "Share"}
+            </span>
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* MAIN */}
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-10">
-        {/* BREADCRUMB */}
+      <main className="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-6 sm:pt-7 lg:px-8 lg:pb-24">
+        {/* =========================================================
+            BREADCRUMB
+        ========================================================= */}
         <nav
           aria-label="Breadcrumb"
-          className="mb-5 flex flex-wrap items-center gap-2 text-xs text-white/40"
+          className="mb-6 flex min-w-0 items-center gap-2 overflow-hidden text-xs text-white/35"
         >
           <button
             type="button"
             onClick={() => navigate("/")}
-            className="transition hover:text-violet-300"
+            className="shrink-0 transition hover:text-violet-300"
           >
             Home
           </button>
 
-          <span>/</span>
+          <span className="shrink-0 text-white/15">/</span>
 
           <button
             type="button"
             onClick={handleCategoryClick}
-            className="max-w-45 truncate transition hover:text-violet-300 sm:max-w-none"
+            className="max-w-40 truncate transition hover:text-violet-300 sm:max-w-none"
           >
             {ad.category || "Category"}
           </button>
 
-          {ad.location?.city && (
+          {city && (
             <>
-              <span>/</span>
+              <span className="shrink-0 text-white/15">/</span>
 
               <button
                 type="button"
                 onClick={handleCityClick}
-                className="max-w-45 truncate transition hover:text-violet-300 sm:max-w-none"
+                className="max-w-40 truncate transition hover:text-violet-300 sm:max-w-none"
               >
-                {ad.location.city}
+                {city}
               </button>
             </>
           )}
         </nav>
 
-        {/* POSTED INFO */}
-        <div className="mb-5 flex flex-wrap items-center gap-2 text-xs text-white/40">
-          <span>Posted on {postedDate}</span>
-
-          {promotion && (
-            <>
-              <span>•</span>
-
-              <span className="rounded-full bg-violet-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-violet-300">
-                {promotion}
-              </span>
-            </>
-          )}
-        </div>
-
-        {/* HERO */}
-        <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
+        {/* =========================================================
+            HERO
+        ========================================================= */}
+        <section className="grid gap-6 lg:grid-cols-[minmax(0,1.18fr)_minmax(360px,0.82fr)] lg:gap-8">
           {/* GALLERY */}
           <div className="min-w-0">
-            <AdGallery
-              images={ad.images || []}
-              title={ad.title}
-              promotion={promotion}
-            />
+            <div className="overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.025] shadow-2xl shadow-black/20">
+              <AdGallery
+                images={ad.images || []}
+                title={ad.title}
+                promotion={promotion}
+              />
+            </div>
           </div>
 
-          {/* DETAILS */}
-          <div className="flex min-w-0 flex-col gap-5">
-            <AdHeader ad={ad} />
+          {/* SUMMARY */}
+          <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+            <div className="overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.025] shadow-2xl shadow-black/20">
+              <div className="p-5 sm:p-6">
+                <div className="mb-5 flex flex-wrap items-center gap-2">
+                  {ad.category && (
+                    <button
+                      type="button"
+                      onClick={handleCategoryClick}
+                      className="rounded-full border border-violet-400/20 bg-violet-500/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-violet-200 transition hover:border-violet-400/35 hover:bg-violet-500/15"
+                    >
+                      {ad.category}
+                    </button>
+                  )}
 
-            <AdDescription description={ad.description} />
-            <AdContact contact={ad.contact || {}} adTitle={ad.title} />
-
-            <AdAttributes attributes={attributes} />
-
-            {/* QUICK CONTACT CTA */}
-            {/* <div className="relative overflow-hidden rounded-2xl border border-violet-500/20 bg-linear-to-br from-violet-500/12 via-white/4 to-transparent p-5 sm:p-6">
-              <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-violet-500/10 blur-3xl" />
-
-              <div className="relative">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-300/70">
-                      Get in touch
-                    </p>
-
-                    <h2 className="mt-1.5 text-lg font-bold text-white">
-                      Contact advertiser
-                    </h2>
-
-                    <p className="mt-1.5 max-w-sm text-xs leading-5 text-white/45">
-                      View the available contact options for this listing.
-                    </p>
-                  </div>
-
-                  <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-400/15 bg-violet-500/10 sm:flex">
-                    <Share2 size={18} className="text-violet-300" />
-                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-semibold text-white/45">
+                    <Clock3 size={12} />
+                    Posted {postedDate}
+                  </span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleContactClick}
-                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-zinc-200"
-                >
-                  View contact options
-                  <ChevronDown size={16} />
-                </button>
+                <AdHeader ad={ad} />
+
+                {/* QUICK FACTS */}
+                <div className="mt-6 grid grid-cols-2 gap-2.5">
+                  {ad.age && (
+                    <div className="rounded-2xl border border-white/[0.07] bg-white/[0.035] p-4">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/30">
+                        Age
+                      </p>
+                      <p className="mt-1.5 text-base font-bold text-white">
+                        {ad.age}
+                      </p>
+                    </div>
+                  )}
+
+                  {city && (
+                    <button
+                      type="button"
+                      onClick={handleCityClick}
+                      className="rounded-2xl border border-white/[0.07] bg-white/[0.035] p-4 text-left transition hover:border-violet-400/20 hover:bg-violet-500/[0.04]"
+                    >
+                      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/30">
+                        Location
+                      </p>
+                      <p className="mt-1.5 flex items-center gap-1.5 truncate text-sm font-bold text-white">
+                        <MapPin size={14} className="shrink-0 text-violet-300" />
+                        {city}
+                      </p>
+                    </button>
+                  )}
+                </div>
+
+                {/* LOCATION SUMMARY */}
+                {locationText && (
+                  <div className="mt-2.5 flex items-start gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] px-4 py-3.5">
+                    <MapPin
+                      size={17}
+                      className="mt-0.5 shrink-0 text-violet-300"
+                    />
+
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-white/75">
+                        {city || "Location"}
+                      </p>
+
+                      <p className="mt-1 truncate text-xs leading-5 text-white/35">
+                        {locationText}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* DIRECT CONTACT — visible immediately, no click-to-reveal */}
+                <div className="mt-5 rounded-2xl border border-violet-400/15 bg-violet-500/[0.05] p-4">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-violet-300/70">
+                        Contact
+                      </p>
+                      <p className="mt-1 text-sm font-bold text-white">
+                        Contact advertiser
+                      </p>
+                    </div>
+                  </div>
+
+                  <AdContact
+                    contact={ad.contact || {}}
+                    adTitle={ad.title}
+                  />
+                </div>
               </div>
-            </div> */}
-            {/* CONTACT */}
-          </div>
-        </div>
+            </div>
+          </aside>
+        </section>
 
-        {/* ABOUT LISTING */}
-        <section className="mt-12 border-t border-white/10 pt-10">
-          <div className="max-w-4xl">
-            <h2 className="text-2xl font-bold">About this listing</h2>
+        {/* =========================================================
+            ABOUT
+        ========================================================= */}
+        <section className="mt-12 border-t border-white/[0.08] pt-10">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+            <div className="min-w-0">
+              <div className="mb-5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-violet-300/60">
+                  About this listing
+                </p>
 
-            <div className="mt-5 rounded-2xl border border-white/10 bg-white/3 p-5 sm:p-6">
-              <p className="whitespace-pre-line text-sm leading-7 text-white/65">
-                {ad.description ||
-                  "No additional description has been provided for this listing."}
-              </p>
+                <h2 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">
+                  {ad.title || "Listing details"}
+                </h2>
+              </div>
+
+              <div className="overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.025] p-5 sm:p-7">
+                <AdDescription description={ad.description} />
+              </div>
+            </div>
+
+            <div className="lg:sticky lg:top-24">
+              <div className="rounded-3xl border border-white/[0.08] bg-white/[0.025] p-5 sm:p-6">
+                <div className="mb-5">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300/60">
+                    Quick facts
+                  </p>
+                  <h3 className="mt-2 text-lg font-bold">Listing overview</h3>
+                </div>
+
+                <AdAttributes attributes={attributes} />
+              </div>
             </div>
           </div>
         </section>
 
-        {/* SERVICES */}
-        {services.length > 0 && (
-          <section className="mt-10 border-t border-white/10 pt-10">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/10">
-                <BriefcaseBusiness size={20} className="text-violet-400" />
-              </div>
+        {/* =========================================================
+            OPTIONAL DETAILS
+        ========================================================= */}
+        {(services.length > 0 ||
+          attentionTo.length > 0 ||
+          placeOfService.length > 0) && (
+          <section className="mt-12 border-t border-white/[0.08] pt-10">
+            <div className="mb-6">
+              <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-violet-300/60">
+                Additional information
+              </p>
 
-              <div>
-                <h2 className="text-xl font-bold sm:text-2xl">Services</h2>
-
-                <p className="mt-1 text-xs text-white/35">
-                  Services or features mentioned in this listing
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              {services.map((service) => (
-                <span
-                  key={service}
-                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white/65 transition hover:border-white/15 hover:bg-white/[0.07]"
-                >
-                  {service}
-                </span>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* ATTENTION TO */}
-        {attentionTo.length > 0 && (
-          <section className="mt-10 border-t border-white/10 pt-10">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/10">
-                <UserRound size={20} className="text-violet-400" />
-              </div>
-
-              <h2 className="text-xl font-bold sm:text-2xl">Attention to</h2>
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              {attentionTo.map((item) => (
-                <span
-                  key={item}
-                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white/65 transition hover:border-white/15 hover:bg-white/[0.07]"
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* PLACE OF SERVICE */}
-        {placeOfService.length > 0 && (
-          <section className="mt-10 border-t border-white/10 pt-10">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/10">
-                <Building2 size={20} className="text-violet-400" />
-              </div>
-
-              <h2 className="text-xl font-bold sm:text-2xl">
-                Place of service
+              <h2 className="mt-2 text-2xl font-black tracking-tight">
+                Listing details
               </h2>
+
+              <p className="mt-2 text-sm text-white/35">
+                Optional information added by the advertiser.
+              </p>
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-3">
-              {placeOfService.map((item) => (
-                <span
-                  key={item}
-                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white/65 transition hover:border-white/15 hover:bg-white/[0.07]"
-                >
-                  {item}
-                </span>
-              ))}
+            <div className="grid gap-4 md:grid-cols-3">
+              {services.length > 0 && (
+                <div className="rounded-3xl border border-white/[0.08] bg-white/[0.025] p-5 sm:p-6">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10">
+                      <BriefcaseBusiness
+                        size={19}
+                        className="text-violet-300"
+                      />
+                    </div>
+
+                    <div>
+                      <h3 className="font-bold">Services</h3>
+                      <p className="mt-0.5 text-[11px] text-white/30">
+                        Listed by advertiser
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {services.map((service) => (
+                      <span
+                        key={service}
+                        className="rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-xs font-medium text-white/60"
+                      >
+                        {service}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {attentionTo.length > 0 && (
+                <div className="rounded-3xl border border-white/[0.08] bg-white/[0.025] p-5 sm:p-6">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10">
+                      <UserRound size={19} className="text-violet-300" />
+                    </div>
+
+                    <div>
+                      <h3 className="font-bold">Attention to</h3>
+                      <p className="mt-0.5 text-[11px] text-white/30">
+                        Audience information
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {attentionTo.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-xs font-medium text-white/60"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {placeOfService.length > 0 && (
+                <div className="rounded-3xl border border-white/[0.08] bg-white/[0.025] p-5 sm:p-6">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10">
+                      <Building2 size={19} className="text-violet-300" />
+                    </div>
+
+                    <div>
+                      <h3 className="font-bold">Place of service</h3>
+                      <p className="mt-0.5 text-[11px] text-white/30">
+                        Location preferences
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {placeOfService.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-xs font-medium text-white/60"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </section>
         )}
 
-        {/* LOCATION */}
-        {ad.location && (
-          <section className="mt-10 border-t border-white/10 pt-10">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/10">
-                <MapPin size={20} className="text-violet-400" />
-              </div>
+        {/* =========================================================
+            LOCATION
+        ========================================================= */}
+        {ad.location && (city || state || country || area) && (
+          <section className="mt-12 border-t border-white/[0.08] pt-10">
+            <div className="mb-6">
+              <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-violet-300/60">
+                Location
+              </p>
 
-              <div>
-                <h2 className="text-xl font-bold sm:text-2xl">Location</h2>
-
-                <p className="mt-1 text-xs text-white/35">Listing location</p>
-              </div>
+              <h2 className="mt-2 text-2xl font-black tracking-tight">
+                Where this listing is located
+              </h2>
             </div>
 
             <button
               type="button"
               onClick={handleCityClick}
-              className="mt-6 flex w-full max-w-xl items-center gap-3 rounded-2xl border border-white/10 bg-white/3 px-5 py-4 text-left transition hover:border-violet-400/30 hover:bg-violet-500/5"
+              className="group flex w-full max-w-3xl items-center gap-4 rounded-3xl border border-white/[0.08] bg-white/[0.025] p-5 text-left transition hover:border-violet-400/20 hover:bg-violet-500/[0.035] sm:p-6"
             >
-              <MapPin size={18} className="shrink-0 text-violet-400" />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet-500/10">
+                <MapPin size={21} className="text-violet-300" />
+              </div>
 
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-white">
-                  {ad.location.city}
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold text-white">
+                  {city || "Location available"}
                 </p>
 
-                <p className="mt-1 truncate text-xs text-white/40">
-                  {[ad.location.area, ad.location.state, ad.location.country]
-                    .filter(Boolean)
-                    .join(", ")}
+                <p className="mt-1 text-xs leading-5 text-white/35">
+                  {[area, state, country].filter(Boolean).join(", ")}
                 </p>
               </div>
+
+              {city && (
+                <ArrowUpRight
+                  size={18}
+                  className="shrink-0 text-white/25 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-violet-300"
+                />
+              )}
             </button>
           </section>
         )}
 
-        {/* CONTACT */}
-        <section
-          id="contact-section"
-          className="mt-10 scroll-mt-8 border-t border-white/10 pt-10"
-        >
-          <div className="mx-auto max-w-3xl">
-            <div className="text-center">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-300/60">
-                Contact
-              </p>
 
-              <h2 className="mt-2 text-xl font-bold sm:text-2xl">
-                Contact advertiser
-              </h2>
-
-              <p className="mt-2 text-sm text-white/40">
-                Use the available contact options for this listing.
-              </p>
-            </div>
-
-            <div className="mt-7 rounded-2xl border border-white/10 bg-white/3 p-5 sm:p-6">
-              <AdContact contact={ad.contact || {}} adTitle={ad.title} />
-            </div>
-          </div>
-        </section>
-
-        {/* SHARE + REPORT */}
-        <section className="mt-10 border-t border-white/10 pt-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {/* =========================================================
+            SHARE / REPORT
+        ========================================================= */}
+        <section className="mt-10 border-t border-white/[0.08] pt-8">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
               onClick={handleShare}
-              className="inline-flex items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/3 px-4 py-3 text-sm font-medium text-white/60 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
+              className="inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.025] px-4 py-3 text-sm font-semibold text-white/55 transition hover:border-white/20 hover:bg-white/[0.06] hover:text-white"
             >
-              {copied ? <Check size={18} /> : <Share2 size={18} />}
-
+              {copied ? <Check size={17} /> : <Share2 size={17} />}
               {copied ? "Link copied" : "Share listing"}
             </button>
 
             <button
               type="button"
               onClick={handleReport}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-400/20 bg-red-500/6 px-4 py-3 text-sm font-medium text-red-300 transition hover:border-red-400/30 hover:bg-red-500/10"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-400/15 bg-red-500/[0.035] px-4 py-3 text-sm font-semibold text-red-300/80 transition hover:border-red-400/30 hover:bg-red-500/[0.08] hover:text-red-200"
             >
               <ShieldAlert size={17} />
               Report listing
@@ -661,56 +774,65 @@ const AdDetails = () => {
           </div>
         </section>
 
-        {/* RELATED LISTINGS */}
+        {/* =========================================================
+            RELATED
+        ========================================================= */}
         {ad.category && (
-          <section className="mt-10 border-t border-white/10 py-8 text-center">
-            <p className="text-sm text-white/45">Browse more listings in</p>
+          <section className="mt-12 overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-r from-violet-500/[0.07] via-white/[0.025] to-transparent p-6 text-center sm:p-8">
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/30">
+              Keep exploring
+            </p>
 
-            <button
-              type="button"
-              onClick={handleCategoryClick}
-              className="mt-2 inline-flex items-center gap-2 text-lg font-bold text-violet-300 transition hover:text-violet-200"
-            >
-              {ad.category}
+            <h2 className="mt-2 text-xl font-black sm:text-2xl">
+              More listings in {ad.category}
+            </h2>
 
-              <ArrowLeft size={18} className="rotate-180" />
-            </button>
-
-            {ad.location?.city && (
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
               <button
                 type="button"
-                onClick={handleCityClick}
-                className="mt-2 block w-full text-sm text-white/40 transition hover:text-violet-300"
+                onClick={handleCategoryClick}
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-black transition hover:bg-zinc-200"
               >
-                View listings in {ad.location.city}
+                Browse {ad.category}
+                <ArrowUpRight size={16} />
               </button>
-            )}
+
+              {city && (
+                <button
+                  type="button"
+                  onClick={handleCityClick}
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-white/65 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+                >
+                  <MapPin size={16} />
+                  More in {city}
+                </button>
+              )}
+            </div>
           </section>
         )}
 
-        {/* SAFETY TIPS */}
-        <section className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-white/3">
-          <div className="border-b border-white/10 bg-violet-500/10 px-5 py-4 sm:px-6">
+        {/* =========================================================
+            SAFETY
+        ========================================================= */}
+        <section className="mt-10 overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.02]">
+          <div className="border-b border-white/[0.07] bg-violet-500/[0.06] px-5 py-4 sm:px-6">
             <div className="flex items-center gap-3">
-              <ShieldAlert size={20} className="text-violet-300" />
-
-              <h2 className="text-lg font-bold">Safety tips</h2>
+              <ShieldAlert size={19} className="text-violet-300" />
+              <h2 className="font-bold">Safety tips</h2>
             </div>
           </div>
 
           <div className="px-5 py-6 sm:px-6">
-            <ul className="space-y-3 text-sm leading-6 text-white/55">
+            <ul className="grid gap-4 text-sm leading-6 text-white/50 sm:grid-cols-2">
               <li className="flex gap-3">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-400" />
-
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-300" />
                 <span>
                   Never share passwords, OTPs, or sensitive account information.
                 </span>
               </li>
 
               <li className="flex gap-3">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-400" />
-
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-300" />
                 <span>
                   Be cautious of requests for unusual advance payments or
                   deposits.
@@ -718,17 +840,14 @@ const AdDetails = () => {
               </li>
 
               <li className="flex gap-3">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-400" />
-
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-300" />
                 <span>
-                  Verify important details independently before making
-                  decisions.
+                  Verify important details independently before making decisions.
                 </span>
               </li>
 
               <li className="flex gap-3">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-400" />
-
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-300" />
                 <span>
                   Report suspicious or prohibited content to the platform.
                 </span>
@@ -737,24 +856,26 @@ const AdDetails = () => {
           </div>
         </section>
 
-        {/* PLATFORM DISCLAIMER */}
-        <section className="mt-10 border-t border-white/10 pt-8">
-          <div className="max-w-5xl text-sm leading-7 text-white/40">
-            <h2 className="font-bold text-white/70">About listings on Adora</h2>
+        {/* =========================================================
+            PLATFORM NOTE
+        ========================================================= */}
+        <section className="mt-10 border-t border-white/[0.08] pt-8">
+          <div className="max-w-5xl text-sm leading-7 text-white/35">
+            <h2 className="font-bold text-white/60">About listings on Adora</h2>
 
-            <p className="mt-4">
+            <p className="mt-3">
               Adora is a classifieds platform that allows users to publish and
               discover listings. Information in individual listings is supplied
               by advertisers and should be evaluated independently by users.
             </p>
 
-            <p className="mt-4">
+            <p className="mt-3">
               Users are responsible for complying with applicable laws and the
               platform's Terms and Conditions when creating, viewing, or
               interacting with listings.
             </p>
 
-            <p className="mt-4">
+            <p className="mt-3">
               Adora may review, restrict, remove, or disable listings that
               violate applicable law or platform policies.
             </p>
@@ -762,7 +883,6 @@ const AdDetails = () => {
         </section>
       </main>
 
-      {/* FOOTER */}
       <Footer />
     </div>
   );
