@@ -304,7 +304,7 @@ const seoDescription = ad?.description
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#09090b] px-4 text-white">
         <div className="w-full max-w-md text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] shadow-2xl shadow-black/20">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/4 shadow-2xl shadow-black/20">
             <ShieldAlert size={26} className="text-white/45" />
           </div>
 

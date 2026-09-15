@@ -63,11 +63,16 @@ const Ads = () => {
   const [reloadKey, setReloadKey] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
 
+  // Update promotion status once per minute instead of every second.
   useEffect(() => {
     const updateCurrentTime = () => setCurrentTime(Date.now());
 
     updateCurrentTime();
-    const intervalId = window.setInterval(updateCurrentTime, 1000);
+
+    const intervalId = window.setInterval(
+      updateCurrentTime,
+      60 * 1000
+    );
 
     return () => window.clearInterval(intervalId);
   }, []);
@@ -106,10 +111,12 @@ const Ads = () => {
       return "";
     }
 
-    const stateEntry = Object.entries(indianLocations).find(([, cities]) =>
-      cities.some(
-        (city) => city.toLowerCase() === resolvedCity.toLowerCase(),
-      ),
+    const stateEntry = Object.entries(indianLocations).find(
+      ([, cities]) =>
+        cities.some(
+          (city) =>
+            city.toLowerCase() === resolvedCity.toLowerCase(),
+        ),
     );
 
     return stateEntry?.[0] || "";
@@ -129,7 +136,10 @@ const Ads = () => {
     [resolvedCategory, resolvedState, resolvedCity, searchParams],
   );
 
-  const states = useMemo(() => Object.keys(indianLocations), []);
+  const states = useMemo(
+    () => Object.keys(indianLocations),
+    [],
+  );
 
   const availableCities = useMemo(() => {
     if (!filters.state) {
@@ -139,7 +149,11 @@ const Ads = () => {
     return indianLocations[filters.state] || [];
   }, [filters.state, allCities]);
 
-  const page = Math.max(Number(searchParams.get("page")) || 1, 1);
+  const page = Math.max(
+    Number(searchParams.get("page")) || 1,
+    1,
+  );
+
   const sort = searchParams.get("sort") || "newest";
 
   const buildApiParams = useMemo(() => {
@@ -181,8 +195,15 @@ const Ads = () => {
           return;
         }
 
-        setAds(Array.isArray(response.data?.data) ? response.data.data : []);
-        setPagination(response.data?.pagination || DEFAULT_PAGINATION);
+        setAds(
+          Array.isArray(response.data?.data)
+            ? response.data.data
+            : [],
+        );
+
+        setPagination(
+          response.data?.pagination || DEFAULT_PAGINATION,
+        );
       } catch (requestError) {
         if (cancelled) {
           return;
@@ -240,26 +261,34 @@ const Ads = () => {
     const currentCategory = resolvedCategory;
     const currentCity = resolvedCity;
 
-    const categoryChanged = selectedCategory !== currentCategory;
+    const categoryChanged =
+      selectedCategory !== currentCategory;
+
     const cityChanged = selectedCity !== currentCity;
 
     let targetPath = "/ads";
 
     if (selectedCategory) {
-      const categoryPath = `/category/${slugify(selectedCategory)}`;
+      const categoryPath = `/category/${slugify(
+        selectedCategory,
+      )}`;
 
       if (selectedCity) {
-        targetPath = `${categoryPath}/${slugify(selectedCity)}`;
+        targetPath = `${categoryPath}/${slugify(
+          selectedCity,
+        )}`;
       } else {
         targetPath = categoryPath;
       }
     }
 
     const isUsingCategoryRoute =
-      Boolean(selectedCategory) && (categoryChanged || Boolean(categorySlug));
+      Boolean(selectedCategory) &&
+      (categoryChanged || Boolean(categorySlug));
 
     const isUsingCityRoute =
-      Boolean(selectedCity) && (cityChanged || Boolean(citySlug));
+      Boolean(selectedCity) &&
+      (cityChanged || Boolean(citySlug));
 
     const params = new URLSearchParams();
 
@@ -304,7 +333,11 @@ const Ads = () => {
 
     const queryString = params.toString();
 
-    navigate(queryString ? `${targetPath}?${queryString}` : targetPath);
+    navigate(
+      queryString
+        ? `${targetPath}?${queryString}`
+        : targetPath,
+    );
 
     setSearchModalOpen(false);
     setCategoryMenuOpen(false);
@@ -331,7 +364,10 @@ const Ads = () => {
   };
 
   const handlePageChange = (newPage) => {
-    if (newPage < 1 || newPage > pagination.totalPages) {
+    if (
+      newPage < 1 ||
+      newPage > pagination.totalPages
+    ) {
       return;
     }
 
@@ -346,16 +382,19 @@ const Ads = () => {
     setSearchParams(params);
 
     requestAnimationFrame(() => {
-      document.getElementById("listings-section")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      document
+        .getElementById("listings-section")
+        ?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
     });
   };
 
   const isPromotionActive = (expiresAt) => {
     return Boolean(
-      expiresAt && new Date(expiresAt).getTime() > currentTime,
+      expiresAt &&
+        new Date(expiresAt).getTime() > currentTime,
     );
   };
 
@@ -373,11 +412,17 @@ const Ads = () => {
       return "SUPER TOP";
     }
 
-    if (promotion.isTop && isPromotionActive(promotion.topExpiresAt)) {
+    if (
+      promotion.isTop &&
+      isPromotionActive(promotion.topExpiresAt)
+    ) {
       return "TOP";
     }
 
-    if (promotion.isBoosted && isPromotionActive(promotion.boostExpiresAt)) {
+    if (
+      promotion.isBoosted &&
+      isPromotionActive(promotion.boostExpiresAt)
+    ) {
       return "BOOST";
     }
 
@@ -417,19 +462,24 @@ const Ads = () => {
 
   const canonicalPath =
     resolvedCategory && resolvedCity
-      ? `/category/${slugify(resolvedCategory)}/${slugify(resolvedCity)}`
+      ? `/category/${slugify(
+          resolvedCategory,
+        )}/${slugify(resolvedCity)}`
       : resolvedCategory
         ? `/category/${slugify(resolvedCategory)}`
         : "/ads";
 
   const siteUrl = (
-    import.meta.env.VITE_SITE_URL || window.location.origin
+    import.meta.env.VITE_SITE_URL ||
+    window.location.origin
   ).replace(/\/$/, "");
 
   const canonicalUrl = `${siteUrl}${canonicalPath}`;
 
   const breadcrumbCategory =
-    resolvedCategory || urlFilters.category || "All Listings";
+    resolvedCategory ||
+    urlFilters.category ||
+    "All Listings";
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#09090b] text-white">
@@ -461,18 +511,26 @@ const Ads = () => {
             Adora India
           </Link>
 
-          <ChevronRight size={14} className="shrink-0 text-zinc-700" />
+          <ChevronRight
+            size={14}
+            className="shrink-0 text-zinc-700"
+          />
 
           <button
             type="button"
-            onClick={() => setCategoryMenuOpen((previous) => !previous)}
+            onClick={() =>
+              setCategoryMenuOpen((previous) => !previous)
+            }
             className={`group flex max-w-[70vw] items-center gap-1 rounded-lg px-1.5 py-1 font-semibold transition ${
               categoryMenuOpen
                 ? "bg-violet-500/10 text-violet-300"
                 : "text-zinc-300 hover:bg-white/4 hover:text-white"
             }`}
           >
-            <span className="truncate">{breadcrumbCategory}</span>
+            <span className="truncate">
+              {breadcrumbCategory}
+            </span>
+
             <ChevronDown
               size={13}
               className={`shrink-0 transition-transform ${
@@ -483,10 +541,20 @@ const Ads = () => {
 
           {resolvedCity && (
             <>
-              <ChevronRight size={14} className="shrink-0 text-zinc-700" />
+              <ChevronRight
+                size={14}
+                className="shrink-0 text-zinc-700"
+              />
+
               <span className="flex min-w-0 items-center gap-1 text-zinc-500">
-                <MapPin size={12} className="shrink-0 text-violet-400" />
-                <span className="truncate">{resolvedCity}</span>
+                <MapPin
+                  size={12}
+                  className="shrink-0 text-violet-400"
+                />
+
+                <span className="truncate">
+                  {resolvedCity}
+                </span>
               </span>
             </>
           )}
@@ -497,6 +565,7 @@ const Ads = () => {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-violet-400">
                   Categories
                 </p>
+
                 <p className="mt-1 text-xs text-zinc-600">
                   Browse listings by category
                 </p>
@@ -504,23 +573,32 @@ const Ads = () => {
 
               <Link
                 to="/ads"
-                onClick={() => setCategoryMenuOpen(false)}
+                onClick={() =>
+                  setCategoryMenuOpen(false)
+                }
                 className="flex items-center justify-between rounded-xl px-3 py-3 text-sm text-zinc-400 transition hover:bg-white/5 hover:text-white"
               >
                 <span>All Listings</span>
-                <ChevronRight size={14} className="text-zinc-700" />
+
+                <ChevronRight
+                  size={14}
+                  className="text-zinc-700"
+                />
               </Link>
 
               <div className="max-h-80 overflow-y-auto">
                 {allCategories.map((item) => {
                   const Icon = item.icon;
-                  const isActive = item.name === resolvedCategory;
+                  const isActive =
+                    item.name === resolvedCategory;
 
                   return (
                     <Link
                       key={item.name}
                       to={`/category/${slugify(item.name)}`}
-                      onClick={() => setCategoryMenuOpen(false)}
+                      onClick={() =>
+                        setCategoryMenuOpen(false)
+                      }
                       className={`group flex items-center gap-3 rounded-xl px-3 py-3 transition ${
                         isActive
                           ? "bg-violet-500/10 text-violet-300"
@@ -564,7 +642,8 @@ const Ads = () => {
           />
 
           <span className="min-w-0 flex-1 truncate px-3 py-2 text-xs text-zinc-500 sm:px-4 sm:text-sm">
-            {urlFilters.keyword || "Search by city, category or keyword..."}
+            {urlFilters.keyword ||
+              "Search by city, category or keyword..."}
           </span>
 
           <span className="hidden shrink-0 rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-black transition hover:bg-zinc-200 sm:block">
@@ -581,6 +660,7 @@ const Ads = () => {
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-violet-400 sm:text-xs">
               Adora India
             </p>
+
             <h1 className="mt-1.5 text-2xl font-black tracking-tight sm:text-3xl">
               {pageTitle}
             </h1>
@@ -588,7 +668,11 @@ const Ads = () => {
 
           {resolvedCity && (
             <div className="flex items-center gap-1.5 text-xs text-zinc-500">
-              <MapPin size={14} className="text-violet-400" />
+              <MapPin
+                size={14}
+                className="text-violet-400"
+              />
+
               {resolvedCity}
             </div>
           )}
@@ -618,11 +702,15 @@ const Ads = () => {
 
         {error && !loading && (
           <div className="mt-6 rounded-2xl border border-red-500/10 bg-red-500/4 px-5 py-5 text-center">
-            <p className="text-sm text-red-300">{error}</p>
+            <p className="text-sm text-red-300">
+              {error}
+            </p>
 
             <button
               type="button"
-              onClick={() => setReloadKey((previous) => previous + 1)}
+              onClick={() =>
+                setReloadKey((previous) => previous + 1)
+              }
               className="mt-3 text-xs font-bold text-white underline underline-offset-4 transition hover:text-violet-300"
             >
               Try Again
@@ -637,10 +725,15 @@ const Ads = () => {
         ) : ads.length === 0 ? (
           <div className="mt-6 rounded-3xl border border-white/[0.07] bg-white/2 px-6 py-20 text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-500/10">
-              <Search size={24} className="text-violet-400" />
+              <Search
+                size={24}
+                className="text-violet-400"
+              />
             </div>
 
-            <h2 className="mt-5 text-lg font-bold">No listings found</h2>
+            <h2 className="mt-5 text-lg font-bold">
+              No listings found
+            </h2>
 
             <p className="mt-2 text-sm text-zinc-600">
               Try another search or change your filters.
@@ -659,18 +752,22 @@ const Ads = () => {
             id="listings-section"
             className="mt-6 space-y-4 sm:mt-7 sm:space-y-5"
           >
-            {ads.map((ad) => (
+            {ads.map((ad, index) => (
               <AdListItem
                 key={ad._id}
                 ad={ad}
                 promotion={getPromotion(ad)}
+                priority={index === 0}
               />
             ))}
           </div>
         )}
 
         {!loading && pagination.totalPages > 1 && (
-          <Pagination pagination={pagination} onPageChange={handlePageChange} />
+          <Pagination
+            pagination={pagination}
+            onPageChange={handlePageChange}
+          />
         )}
 
         <AdsBottomSections

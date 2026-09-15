@@ -2,12 +2,30 @@ import { Image as ImageIcon, MapPin, UserRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import AdContact from "./AdContact";
 
-const AdListItem = ({ ad, promotion }) => {
+const getOptimizedImage = (url, width = 700) => {
+  if (!url) return "";
+
+  // Only apply Cloudinary transformations to Cloudinary URLs
+  if (!url.includes("res.cloudinary.com")) {
+    return url;
+  }
+
+  return url.replace(
+    "/upload/",
+    `/upload/f_auto,q_auto,w_${width}/`
+  );
+};
+
+const AdListItem = ({ ad, promotion, priority = false }) => {
   const navigate = useNavigate();
 
-  const image = ad?.images?.[0]?.url;
+  const image = getOptimizedImage(ad?.images?.[0]?.url, 700);
 
-  const location = [ad?.location?.city, ad?.location?.area, ad?.location?.state]
+  const location = [
+    ad?.location?.city,
+    ad?.location?.area,
+    ad?.location?.state,
+  ]
     .filter(Boolean)
     .join(" / ");
 
@@ -56,7 +74,11 @@ const AdListItem = ({ ad, promotion }) => {
             <img
               src={image}
               alt={ad?.title || "Adora listing"}
-              loading="lazy"
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
+              decoding="async"
+              width="700"
+              height="500"
               className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
             />
           ) : (
@@ -93,14 +115,24 @@ const AdListItem = ({ ad, promotion }) => {
           <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 md:mt-4 md:grid-cols-3 md:gap-x-4 md:gap-y-2">
             {ad?.age && (
               <div className="flex min-w-0 items-center gap-1.5 text-xs text-zinc-300">
-                <UserRound size={14} className="shrink-0 text-violet-400" />
-                <span className="truncate font-semibold">{ad.age} Years</span>
+                <UserRound
+                  size={14}
+                  className="shrink-0 text-violet-400"
+                />
+
+                <span className="truncate font-semibold">
+                  {ad.age} Years
+                </span>
               </div>
             )}
 
             {location && (
               <div className="flex min-w-0 items-center gap-1.5 text-xs text-zinc-400 md:col-span-2">
-                <MapPin size={14} className="shrink-0 text-violet-400" />
+                <MapPin
+                  size={14}
+                  className="shrink-0 text-violet-400"
+                />
+
                 <span className="truncate">{location}</span>
               </div>
             )}
@@ -144,7 +176,9 @@ const AdListItem = ({ ad, promotion }) => {
 
               {placeOfService.length > 0 && (
                 <span>
-                  <span className="font-semibold text-zinc-400">Place:</span>{" "}
+                  <span className="font-semibold text-zinc-400">
+                    Place:
+                  </span>{" "}
                   {placeOfService.join(", ")}
                 </span>
               )}
