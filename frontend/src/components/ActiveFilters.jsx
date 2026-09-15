@@ -6,10 +6,6 @@ const FILTER_LABELS = {
   state: "State",
   city: "City",
   area: "Area",
-  profileType: "Profile",
-  nationality: "Nationality",
-  appearance: "Appearance",
-  hair: "Hair",
   services: "Services",
   attentionTo: "Available For",
   placeOfService: "Place",
@@ -21,10 +17,6 @@ const ActiveFilters = ({
   state,
   city,
   area,
-  profileType,
-  nationality,
-  appearance,
-  hair,
   services,
   attentionTo,
   placeOfService,
@@ -36,10 +28,6 @@ const ActiveFilters = ({
     ["state", state],
     ["city", city],
     ["area", area],
-    ["profileType", profileType],
-    ["nationality", nationality],
-    ["appearance", appearance],
-    ["hair", hair],
     ["services", services],
     ["attentionTo", attentionTo],
     ["placeOfService", placeOfService],
@@ -63,7 +51,6 @@ const ActiveFilters = ({
           <span className="mr-1.5 text-violet-400/60">
             {FILTER_LABELS[key]}:
           </span>
-
           <span className="max-w-45 truncate sm:max-w-65">{value}</span>
         </span>
       ))}

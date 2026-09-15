@@ -47,9 +47,7 @@ export const createAd = async (userId, adData, files = []) => {
       description,
       age,
       category,
-      workType,
       location,
-      profile,
       services,
       attentionTo,
       placeOfService,
@@ -84,10 +82,8 @@ export const createAd = async (userId, adData, files = []) => {
       description,
       age,
       category,
-      workType,
 
       location,
-      profile,
 
       services: services || [],
       attentionTo: attentionTo || [],
@@ -130,7 +126,12 @@ export const getMyAds = async (userId) => {
   }
 };
 
-export const updateAd = async (userId, adId, adData, files = []) => {
+export const updateAd = async (
+  userId,
+  adId,
+  adData,
+  files = [],
+) => {
   const newlyUploadedImages = [];
 
   try {
@@ -149,9 +150,7 @@ export const updateAd = async (userId, adId, adData, files = []) => {
       description,
       age,
       category,
-      workType,
       location,
-      profile,
       services,
       attentionTo,
       placeOfService,
@@ -176,18 +175,9 @@ export const updateAd = async (userId, adId, adData, files = []) => {
       ad.category = category;
     }
 
-    if (workType !== undefined) {
-      ad.workType = workType;
-    }
-
     // Location
     if (location !== undefined) {
       ad.location = location;
-    }
-
-    // Profile
-    if (profile !== undefined) {
-      ad.profile = profile;
     }
 
     // Listing attributes
@@ -229,7 +219,10 @@ export const updateAd = async (userId, adId, adData, files = []) => {
       }
 
       for (const item of imagesToRemove) {
-        const publicId = typeof item === "string" ? item : item?.publicId;
+        const publicId =
+          typeof item === "string"
+            ? item
+            : item?.publicId;
 
         if (!publicId) {
           continue;
@@ -245,7 +238,9 @@ export const updateAd = async (userId, adId, adData, files = []) => {
 
         await deleteImage(publicId);
 
-        ad.images = ad.images.filter((image) => image.publicId !== publicId);
+        ad.images = ad.images.filter(
+          (image) => image.publicId !== publicId,
+        );
       }
     }
 
@@ -341,35 +336,37 @@ export const getAllAds = async (query) => {
       state,
       city,
       area,
-
-      ethnicity,
-      nationality,
-      breast,
-      hair,
-      bodyType,
-      appearance,
-      profileType,
-
       services,
       attentionTo,
       placeOfService,
-
       page = 1,
       limit = 20,
       sort = "newest",
     } = query;
 
+    // --------------------------------------------------
+    // Pagination
+    // --------------------------------------------------
     const currentPage = Math.max(Number(page) || 1, 1);
 
-    const perPage = Math.min(Math.max(Number(limit) || 20, 1), 50);
+    const perPage = Math.min(
+      Math.max(Number(limit) || 20, 1),
+      50,
+    );
 
     const skip = (currentPage - 1) * perPage;
 
+    // --------------------------------------------------
+    // Base filter
+    // --------------------------------------------------
     const matchStage = {
       status: "active",
     };
 
+    // --------------------------------------------------
     // Search
+    // Search title, description, category and location
+    // --------------------------------------------------
     if (typeof search === "string" && search.trim()) {
       const searchText = escapeRegex(search.trim());
 
@@ -378,10 +375,20 @@ export const getAllAds = async (query) => {
         $options: "i",
       };
 
-      matchStage.$or = [{ title: searchRegex }, { description: searchRegex }];
+      matchStage.$or = [
+        { title: searchRegex },
+        { description: searchRegex },
+        { category: searchRegex },
+        { "location.country": searchRegex },
+        { "location.state": searchRegex },
+        { "location.city": searchRegex },
+        { "location.area": searchRegex },
+      ];
     }
 
+    // --------------------------------------------------
     // Category
+    // --------------------------------------------------
     if (typeof category === "string" && category.trim()) {
       const categoryRegex = escapeRegex(category.trim());
 
@@ -391,7 +398,9 @@ export const getAllAds = async (query) => {
       };
     }
 
-    // Location
+    // --------------------------------------------------
+    // Country
+    // --------------------------------------------------
     if (typeof country === "string" && country.trim()) {
       const countryRegex = escapeRegex(country.trim());
 
@@ -401,6 +410,9 @@ export const getAllAds = async (query) => {
       };
     }
 
+    // --------------------------------------------------
+    // State
+    // --------------------------------------------------
     if (typeof state === "string" && state.trim()) {
       const stateRegex = escapeRegex(state.trim());
 
@@ -410,6 +422,9 @@ export const getAllAds = async (query) => {
       };
     }
 
+    // --------------------------------------------------
+    // City
+    // --------------------------------------------------
     if (typeof city === "string" && city.trim()) {
       const cityRegex = escapeRegex(city.trim());
 
@@ -419,7 +434,10 @@ export const getAllAds = async (query) => {
       };
     }
 
+    // --------------------------------------------------
     // Area
+    // Partial match
+    // --------------------------------------------------
     if (typeof area === "string" && area.trim()) {
       const areaRegex = escapeRegex(area.trim());
 
@@ -429,61 +447,47 @@ export const getAllAds = async (query) => {
       };
     }
 
-    // Profile filters
-    if (typeof ethnicity === "string" && ethnicity.trim()) {
-      matchStage["profile.ethnicity"] = ethnicity.trim();
-    }
-
-    if (typeof nationality === "string" && nationality.trim()) {
-      matchStage["profile.nationality"] = nationality.trim();
-    }
-
-    if (typeof breast === "string" && breast.trim()) {
-      matchStage["profile.breast"] = breast.trim();
-    }
-
-    if (typeof hair === "string" && hair.trim()) {
-      matchStage["profile.hair"] = hair.trim();
-    }
-
-    if (typeof bodyType === "string" && bodyType.trim()) {
-      matchStage["profile.bodyType"] = bodyType.trim();
-    }
-
-    if (typeof appearance === "string" && appearance.trim()) {
-      matchStage["profile.appearance"] = appearance.trim();
-    }
-
-    if (typeof profileType === "string" && profileType.trim()) {
-      matchStage["profile.profileType"] = profileType.trim();
-    }
-
-    // Array filters
+    // --------------------------------------------------
+    // Services
+    // Example:
+    // ?services=Full Service
+    //
+    // or:
+    // ?services=Full Service,BDSM
+    // --------------------------------------------------
     const serviceList = parseArrayQuery(services);
 
-    if (serviceList.length) {
+    if (serviceList.length > 0) {
       matchStage.services = {
         $all: serviceList,
       };
     }
 
+    // --------------------------------------------------
+    // Attention To
+    // --------------------------------------------------
     const attentionList = parseArrayQuery(attentionTo);
 
-    if (attentionList.length) {
+    if (attentionList.length > 0) {
       matchStage.attentionTo = {
         $all: attentionList,
       };
     }
 
+    // --------------------------------------------------
+    // Place Of Service
+    // --------------------------------------------------
     const placeList = parseArrayQuery(placeOfService);
 
-    if (placeList.length) {
+    if (placeList.length > 0) {
       matchStage.placeOfService = {
         $all: placeList,
       };
     }
 
+    // --------------------------------------------------
     // Sorting
+    // --------------------------------------------------
     let secondarySort = {
       createdAt: -1,
     };
@@ -500,14 +504,26 @@ export const getAllAds = async (query) => {
       };
     }
 
+    // --------------------------------------------------
+    // Current time for promotion expiry
+    // --------------------------------------------------
     const now = new Date();
 
+    // --------------------------------------------------
+    // Aggregation
+    // --------------------------------------------------
     const pipeline = [
       {
         $match: matchStage,
       },
 
+      // ------------------------------------------------
       // Calculate active promotion rank
+      // SUPER TOP = 3
+      // TOP       = 2
+      // BOOST     = 1
+      // NORMAL    = 0
+      // ------------------------------------------------
       {
         $addFields: {
           promotionRank: {
@@ -518,13 +534,22 @@ export const getAllAds = async (query) => {
                   case: {
                     $and: [
                       {
-                        $eq: ["$promotion.isSuperTop", true],
+                        $eq: [
+                          "$promotion.isSuperTop",
+                          true,
+                        ],
                       },
                       {
-                        $ne: ["$promotion.superTopExpiresAt", null],
+                        $ne: [
+                          "$promotion.superTopExpiresAt",
+                          null,
+                        ],
                       },
                       {
-                        $gt: ["$promotion.superTopExpiresAt", now],
+                        $gt: [
+                          "$promotion.superTopExpiresAt",
+                          now,
+                        ],
                       },
                     ],
                   },
@@ -536,13 +561,22 @@ export const getAllAds = async (query) => {
                   case: {
                     $and: [
                       {
-                        $eq: ["$promotion.isTop", true],
+                        $eq: [
+                          "$promotion.isTop",
+                          true,
+                        ],
                       },
                       {
-                        $ne: ["$promotion.topExpiresAt", null],
+                        $ne: [
+                          "$promotion.topExpiresAt",
+                          null,
+                        ],
                       },
                       {
-                        $gt: ["$promotion.topExpiresAt", now],
+                        $gt: [
+                          "$promotion.topExpiresAt",
+                          now,
+                        ],
                       },
                     ],
                   },
@@ -554,13 +588,22 @@ export const getAllAds = async (query) => {
                   case: {
                     $and: [
                       {
-                        $eq: ["$promotion.isBoosted", true],
+                        $eq: [
+                          "$promotion.isBoosted",
+                          true,
+                        ],
                       },
                       {
-                        $ne: ["$promotion.boostExpiresAt", null],
+                        $ne: [
+                          "$promotion.boostExpiresAt",
+                          null,
+                        ],
                       },
                       {
-                        $gt: ["$promotion.boostExpiresAt", now],
+                        $gt: [
+                          "$promotion.boostExpiresAt",
+                          now,
+                        ],
                       },
                     ],
                   },
@@ -574,7 +617,11 @@ export const getAllAds = async (query) => {
         },
       },
 
+      // ------------------------------------------------
       // Promoted listings first
+      // Then requested sorting
+      // Then _id for stable ordering
+      // ------------------------------------------------
       {
         $sort: {
           promotionRank: -1,
@@ -583,7 +630,9 @@ export const getAllAds = async (query) => {
         },
       },
 
-      // Pagination + total
+      // ------------------------------------------------
+      // Pagination + total count
+      // ------------------------------------------------
       {
         $facet: {
           data: [
@@ -613,13 +662,12 @@ export const getAllAds = async (query) => {
 
     const ads = result[0]?.data || [];
 
-    const totalAds = result[0]?.total[0]?.count || 0;
+    const totalAds = result[0]?.total?.[0]?.count || 0;
 
     const totalPages = Math.ceil(totalAds / perPage);
 
     return {
       ads,
-
       pagination: {
         currentPage,
         perPage,
@@ -630,7 +678,9 @@ export const getAllAds = async (query) => {
       },
     };
   } catch (error) {
-    throw new Error(`Failed to fetch ads: ${error.message}`);
+    throw new Error(
+      `Failed to fetch ads: ${error.message}`,
+    );
   }
 };
 

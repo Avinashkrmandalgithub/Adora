@@ -1,11 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, MapPin, Search } from "lucide-react";
-import {
-  Link,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { getAds } from "../services/ad.service";
 import SEO from "../components/SEO";
@@ -34,10 +29,6 @@ const emptyFilters = {
   state: "",
   city: "",
   area: "",
-  profileType: "",
-  nationality: "",
-  appearance: "",
-  hair: "",
   services: "",
   attentionTo: "",
   placeOfService: "",
@@ -68,9 +59,7 @@ const Ads = () => {
   const [error, setError] = useState("");
 
   const [filters, setFilters] = useState(emptyFilters);
-
   const [pagination, setPagination] = useState(DEFAULT_PAGINATION);
-
   const [reloadKey, setReloadKey] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
 
@@ -106,7 +95,9 @@ const Ads = () => {
     }
 
     return (
-      allCities.find((city) => slugify(city) === citySlug.toLowerCase()) || ""
+      allCities.find(
+        (city) => slugify(city) === citySlug.toLowerCase(),
+      ) || ""
     );
   }, [citySlug, allCities]);
 
@@ -116,7 +107,9 @@ const Ads = () => {
     }
 
     const stateEntry = Object.entries(indianLocations).find(([, cities]) =>
-      cities.some((city) => city.toLowerCase() === resolvedCity.toLowerCase()),
+      cities.some(
+        (city) => city.toLowerCase() === resolvedCity.toLowerCase(),
+      ),
     );
 
     return stateEntry?.[0] || "";
@@ -125,27 +118,12 @@ const Ads = () => {
   const urlFilters = useMemo(
     () => ({
       category: resolvedCategory || searchParams.get("category") || "",
-
       keyword: searchParams.get("search") || "",
-
       state: resolvedState || searchParams.get("state") || "",
-
       city: resolvedCity || searchParams.get("city") || "",
-
       area: searchParams.get("area") || "",
-
-      profileType: searchParams.get("profileType") || "",
-
-      nationality: searchParams.get("nationality") || "",
-
-      appearance: searchParams.get("appearance") || "",
-
-      hair: searchParams.get("hair") || "",
-
       services: searchParams.get("services") || "",
-
       attentionTo: searchParams.get("attentionTo") || "",
-
       placeOfService: searchParams.get("placeOfService") || "",
     }),
     [resolvedCategory, resolvedState, resolvedCity, searchParams],
@@ -162,7 +140,6 @@ const Ads = () => {
   }, [filters.state, allCities]);
 
   const page = Math.max(Number(searchParams.get("page")) || 1, 1);
-
   const sort = searchParams.get("sort") || "newest";
 
   const buildApiParams = useMemo(() => {
@@ -183,10 +160,6 @@ const Ads = () => {
     addParam("state", urlFilters.state);
     addParam("city", urlFilters.city);
     addParam("area", urlFilters.area);
-    addParam("profileType", urlFilters.profileType);
-    addParam("nationality", urlFilters.nationality);
-    addParam("appearance", urlFilters.appearance);
-    addParam("hair", urlFilters.hair);
     addParam("services", urlFilters.services);
     addParam("attentionTo", urlFilters.attentionTo);
     addParam("placeOfService", urlFilters.placeOfService);
@@ -209,20 +182,19 @@ const Ads = () => {
         }
 
         setAds(Array.isArray(response.data?.data) ? response.data.data : []);
-
         setPagination(response.data?.pagination || DEFAULT_PAGINATION);
-      } catch (error) {
+      } catch (requestError) {
         if (cancelled) {
           return;
         }
 
-        console.error("Failed to fetch ads:", error);
+        console.error("Failed to fetch ads:", requestError);
 
         setAds([]);
         setPagination(DEFAULT_PAGINATION);
 
         setError(
-          error.response?.data?.message ||
+          requestError.response?.data?.message ||
             "Unable to load listings. Please try again.",
         );
       } finally {
@@ -243,19 +215,14 @@ const Ads = () => {
     setFilters((previous) => ({
       ...previous,
       [key]: value,
-
-      ...(key === "state"
-        ? {
-            city: "",
-          }
-        : {}),
+      ...(key === "state" ? { city: "" } : {}),
     }));
   };
 
-    const openSearchModal = () => {
-      setFilters(urlFilters);
-      setSearchModalOpen(true);
-    };
+  const openSearchModal = () => {
+    setFilters(urlFilters);
+    setSearchModalOpen(true);
+  };
 
   const handleModalSearch = (event) => {
     event.preventDefault();
@@ -268,23 +235,16 @@ const Ads = () => {
     );
 
     const selectedCategory = nextFilters.category;
-
     const selectedCity = nextFilters.city;
 
     const currentCategory = resolvedCategory;
-
     const currentCity = resolvedCity;
 
     const categoryChanged = selectedCategory !== currentCategory;
-
     const cityChanged = selectedCity !== currentCity;
 
     let targetPath = "/ads";
 
-    /*
-     * Build clean category/city routes whenever
-     * category or city is selected.
-     */
     if (selectedCategory) {
       const categoryPath = `/category/${slugify(selectedCategory)}`;
 
@@ -303,18 +263,10 @@ const Ads = () => {
 
     const params = new URLSearchParams();
 
-    /*
-     * If category is not represented by the route,
-     * keep it as a query parameter.
-     */
     if (!isUsingCategoryRoute && selectedCategory) {
       params.set("category", selectedCategory);
     }
 
-    /*
-     * If city is not represented by the route,
-     * keep state/city as query parameters.
-     */
     if (!isUsingCityRoute) {
       if (nextFilters.state) {
         params.set("state", nextFilters.state);
@@ -328,10 +280,6 @@ const Ads = () => {
     const filterKeys = [
       "keyword",
       "area",
-      "profileType",
-      "nationality",
-      "appearance",
-      "hair",
       "services",
       "attentionTo",
       "placeOfService",
@@ -345,7 +293,6 @@ const Ads = () => {
       }
 
       const urlKey = key === "keyword" ? "search" : key;
-
       params.set(urlKey, value);
     });
 
@@ -365,22 +312,7 @@ const Ads = () => {
 
   const handleClearFilters = () => {
     setFilters(emptyFilters);
-
-    /*
-     * Query filters are cleared.
-     *
-     * If currently on:
-     * /category/vehicles
-     *
-     * it stays there.
-     *
-     * If currently on:
-     * /category/vehicles/delhi
-     *
-     * it stays there.
-     */
     setSearchParams({});
-
     setSearchModalOpen(false);
     setCategoryMenuOpen(false);
   };
@@ -395,7 +327,6 @@ const Ads = () => {
     }
 
     params.delete("page");
-
     setSearchParams(params);
   };
 
@@ -423,7 +354,9 @@ const Ads = () => {
   };
 
   const isPromotionActive = (expiresAt) => {
-    return Boolean(expiresAt && new Date(expiresAt).getTime() > currentTime);
+    return Boolean(
+      expiresAt && new Date(expiresAt).getTime() > currentTime,
+    );
   };
 
   const getPromotion = (ad) => {
@@ -475,15 +408,11 @@ const Ads = () => {
 
   const shouldNoIndex = Boolean(
     urlFilters.keyword ||
-    urlFilters.area ||
-    urlFilters.profileType ||
-    urlFilters.nationality ||
-    urlFilters.appearance ||
-    urlFilters.hair ||
-    urlFilters.services ||
-    urlFilters.attentionTo ||
-    urlFilters.placeOfService ||
-    page > 1,
+      urlFilters.area ||
+      urlFilters.services ||
+      urlFilters.attentionTo ||
+      urlFilters.placeOfService ||
+      page > 1,
   );
 
   const canonicalPath =
@@ -544,7 +473,6 @@ const Ads = () => {
             }`}
           >
             <span className="truncate">{breadcrumbCategory}</span>
-
             <ChevronDown
               size={13}
               className={`shrink-0 transition-transform ${
@@ -556,10 +484,8 @@ const Ads = () => {
           {resolvedCity && (
             <>
               <ChevronRight size={14} className="shrink-0 text-zinc-700" />
-
               <span className="flex min-w-0 items-center gap-1 text-zinc-500">
                 <MapPin size={12} className="shrink-0 text-violet-400" />
-
                 <span className="truncate">{resolvedCity}</span>
               </span>
             </>
@@ -571,7 +497,6 @@ const Ads = () => {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-violet-400">
                   Categories
                 </p>
-
                 <p className="mt-1 text-xs text-zinc-600">
                   Browse listings by category
                 </p>
@@ -583,14 +508,12 @@ const Ads = () => {
                 className="flex items-center justify-between rounded-xl px-3 py-3 text-sm text-zinc-400 transition hover:bg-white/5 hover:text-white"
               >
                 <span>All Listings</span>
-
                 <ChevronRight size={14} className="text-zinc-700" />
               </Link>
 
               <div className="max-h-80 overflow-y-auto">
                 {allCategories.map((item) => {
                   const Icon = item.icon;
-
                   const isActive = item.name === resolvedCategory;
 
                   return (
@@ -658,7 +581,6 @@ const Ads = () => {
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-violet-400 sm:text-xs">
               Adora India
             </p>
-
             <h1 className="mt-1.5 text-2xl font-black tracking-tight sm:text-3xl">
               {pageTitle}
             </h1>
@@ -667,7 +589,6 @@ const Ads = () => {
           {resolvedCity && (
             <div className="flex items-center gap-1.5 text-xs text-zinc-500">
               <MapPin size={14} className="text-violet-400" />
-
               {resolvedCity}
             </div>
           )}
@@ -689,10 +610,6 @@ const Ads = () => {
           state={urlFilters.state}
           city={urlFilters.city}
           area={urlFilters.area}
-          profileType={urlFilters.profileType}
-          nationality={urlFilters.nationality}
-          appearance={urlFilters.appearance}
-          hair={urlFilters.hair}
           services={urlFilters.services}
           attentionTo={urlFilters.attentionTo}
           placeOfService={urlFilters.placeOfService}
@@ -743,7 +660,11 @@ const Ads = () => {
             className="mt-6 space-y-4 sm:mt-7 sm:space-y-5"
           >
             {ads.map((ad) => (
-              <AdListItem key={ad._id} ad={ad} promotion={getPromotion(ad)} />
+              <AdListItem
+                key={ad._id}
+                ad={ad}
+                promotion={getPromotion(ad)}
+              />
             ))}
           </div>
         )}
@@ -752,7 +673,10 @@ const Ads = () => {
           <Pagination pagination={pagination} onPageChange={handlePageChange} />
         )}
 
-        <AdsBottomSections category={resolvedCategory} city={resolvedCity} />
+        <AdsBottomSections
+          category={resolvedCategory}
+          city={resolvedCity}
+        />
       </main>
 
       <Footer />

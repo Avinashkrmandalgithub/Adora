@@ -26,39 +26,54 @@ export const createAdController = async (req, res) => {
       description,
       age,
       category,
-      workType,
       location,
-      profile,
       services,
       attentionTo,
       placeOfService,
       contact,
     } = req.body;
 
-    if (!title || !description || !age || !category || !workType) {
+    // Required fields
+    if (!title || !description || !age || !category) {
       return res.status(400).json({
         success: false,
-        message: "Title, description, age, category and work type are required",
+        message:
+          "Title, description, age and category are required",
+      });
+    }
+
+    const parsedLocation = parseJson(location);
+    const parsedContact = parseJson(contact);
+
+    if (!parsedLocation) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid location is required",
+      });
+    }
+
+    if (!parsedContact) {
+      return res.status(400).json({
+        success: false,
+        message: "At least one contact method is required",
       });
     }
 
     const ad = await createAd(
       req.user.userId,
       {
-        title,
-        description,
+        title: title.trim(),
+        description: description.trim(),
         age: Number(age),
-        category,
-        workType,
+        category: category.trim(),
 
-        location: parseJson(location),
-        profile: parseJson(profile),
+        location: parsedLocation,
 
         services: parseJson(services, []),
         attentionTo: parseJson(attentionTo, []),
         placeOfService: parseJson(placeOfService, []),
 
-        contact: parseJson(contact),
+        contact: parsedContact,
       },
       req.files || [],
     );
@@ -145,9 +160,7 @@ export const updateAdController = async (req, res) => {
       description,
       age,
       category,
-      workType,
       location,
-      profile,
       services,
       attentionTo,
       placeOfService,
@@ -163,16 +176,15 @@ export const updateAdController = async (req, res) => {
         description,
         age: age !== undefined ? Number(age) : undefined,
         category,
-        workType,
 
         location: parseJson(location),
-        profile: parseJson(profile),
 
         services: parseJson(services),
         attentionTo: parseJson(attentionTo),
         placeOfService: parseJson(placeOfService),
 
         contact: parseJson(contact),
+
         removeImages,
       },
       req.files || [],
@@ -195,7 +207,10 @@ export const updateAdController = async (req, res) => {
 
 export const deleteAdController = async (req, res) => {
   try {
-    const result = await deleteAd(req.user.userId, req.params.id);
+    const result = await deleteAd(
+      req.user.userId,
+      req.params.id,
+    );
 
     return res.status(200).json({
       success: true,

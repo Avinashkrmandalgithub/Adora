@@ -39,12 +39,6 @@ const adSchema = new mongoose.Schema(
       trim: true,
     },
 
-    workType: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-
     // Location
     location: {
       country: {
@@ -66,51 +60,6 @@ const adSchema = new mongoose.Schema(
       },
 
       area: {
-        type: String,
-        trim: true,
-        default: null,
-      },
-    },
-
-    // Profile attributes
-    profile: {
-      ethnicity: {
-        type: String,
-        trim: true,
-        default: null,
-      },
-
-      nationality: {
-        type: String,
-        trim: true,
-        default: null,
-      },
-
-      hair: {
-        type: String,
-        trim: true,
-        default: null,
-      },
-
-      breast: {
-        type: String,
-        trim: true,
-        default: null,
-      },
-
-      bodyType: {
-        type: String,
-        trim: true,
-        default: null,
-      },
-
-      appearance: {
-        type: String,
-        trim: true,
-        default: null,
-      },
-
-      profileType: {
         type: String,
         trim: true,
         default: null,
@@ -175,8 +124,11 @@ const adSchema = new mongoose.Schema(
           },
         },
       ],
+
       validate: {
-        validator: (images) => images.length >= 1 && images.length <= 5,
+        validator: (images) =>
+          images.length >= 1 && images.length <= 5,
+
         message: "Ad must have between 1 and 5 images",
       },
     },
