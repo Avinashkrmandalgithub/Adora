@@ -6,6 +6,10 @@
       "destination": "https://adora-one.vercel.app/sitemap.xml"
     },
     {
+      "source": "/ads/:id",
+      "destination": "/api/ads/:id"
+    },
+    {
       "source": "/((?!sitemap\\.xml|robots\\.txt).*)",
       "destination": "/index.html"
     }
